@@ -7,13 +7,14 @@ require('dotenv').config();
 // 1. Anzisha app kwanza kabisa kabla ya kuitumia kwenye routes zozote
 const app = express();
 
-// Middleware ya jumla
-app.use(express.json());
+// Middleware ya jumla yenye kikomo kikubwa cha data (50mb) kuzuia Error ya kupakia mafaili
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cors());
 
 // 2. Kuagiza Routes zote (Njia za Auth, Diary, na Goals)
 const authRoutes = require('./routes/auth');
-const diaryRoutes = require('./routes/diaryRoutes'); // Hakikisha jina la faili hapa linaendana na la kwako
+const diaryRoutes = require('./routes/diaryRoutes');
 const goalsRoutes = require('./routes/goals');
 
 // 3. Ruhusu mafaili maalum ya static yatoshee moja kwa moja bila kupitia index.html

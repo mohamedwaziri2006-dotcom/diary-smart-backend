@@ -48,7 +48,8 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
-  self.clientsClaim();
+  // IMESAHIHISHWA: Imeongezwa nukta kwenye clients.claim()
+  self.clients.claim();
 });
 
 // Wezesha navigation preload kama inatumika
