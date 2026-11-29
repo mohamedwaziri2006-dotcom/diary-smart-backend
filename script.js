@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   // ==========================================================================
-  // 6. DIARY FORM & API INTEGRATION (FOR MULTIPART FILE UPLOAD)
+  // 6. DIARY FORM & API INTEGRATION (ADD OR UPDATE)
   // ==========================================================================
   const diaryForm = document.getElementById('diaryForm');
   if (diaryForm && window.location.pathname.includes('diary.html')) {
@@ -368,14 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const editId = localStorage.getItem('editId');
     if (editId) {
-      const titleField = document.getElementById('entryTitle');
-      const moodField = document.getElementById('entryMood');
-      const detailsField = document.getElementById('entryDetails');
-
-      if (titleField) titleField.value = localStorage.getItem('editTitle') || '';
+      document.getElementById('entryTitle').value = localStorage.getItem('editTitle') || '';
       if (entryDateInput) entryDateInput.value = localStorage.getItem('editDate') ? localStorage.getItem('editDate').split('T')[0] : todayStr;
-      if (moodField) moodField.value = localStorage.getItem('editMood') || 'Happy';
-      if (detailsField) detailsField.value = localStorage.getItem('editDetails') || '';
+      document.getElementById('entryMood').value = localStorage.getItem('editMood') || 'Happy';
+      document.getElementById('entryDetails').value = localStorage.getItem('editDetails') || '';
 
       const submitBtn = diaryForm.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.textContent = 'Update Diary';
@@ -392,7 +388,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const dateInput = document.getElementById('entryDate');
       const moodInput = document.getElementById('entryMood');
       const contentInput = document.getElementById('entryDetails');
-      const fileInput = document.getElementById('diaryFile');
       const diarySubmitBtn = diaryForm.querySelector('button[type="submit"]');
 
       const title = titleInput ? titleInput.value.trim() : '';
@@ -415,45 +410,33 @@ document.addEventListener('DOMContentLoaded', () => {
       if (diarySubmitBtn) {
         originalDiaryBtnText = diarySubmitBtn.innerHTML;
         diarySubmitBtn.disabled = true;
-        diarySubmitBtn.innerHTML = 'Saving entry & file...';
+        diarySubmitBtn.innerHTML = 'Saving...';
       }
 
       try {
         const currentEditId = localStorage.getItem('editId');
-        // Hapa inatumia /upload kwenye POST au /update/:id kwenye PUT na FormData
-        const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/upload`;
+        const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/add`;
         const method = currentEditId ? 'PUT' : 'POST';
-
-        const formData = new FormData();
-        formData.append('userId', userId);
-        formData.append('title', title);
-        formData.append('date', date);
-        formData.append('mood', mood);
-        formData.append('details', details);
-        formData.append('content', details);
-
-        if (fileInput && fileInput.files[0]) {
-          formData.append('file', fileInput.files[0]);
-        }
 
         const response = await fetch(url, {
           method: method,
           headers: {
+            'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
           },
-          body: formData
+          body: JSON.stringify({ userId, title, date, mood, details })
         });
 
         const data = await response.json();
 
-        if (response.ok && data.success) {
+        if (response.ok) {
           localStorage.removeItem('editId');
           localStorage.removeItem('editTitle');
           localStorage.removeItem('editDate');
           localStorage.removeItem('editMood');
           localStorage.removeItem('editDetails');
 
-          showAlert('success', 'Saved!', 'Your diary entry and file have been successfully saved!', 'tasks.html');
+          showAlert('success', 'Saved!', 'Your diary entry has been successfully saved!', 'tasks.html');
         } else {
           showAlert('error', 'Error!', data.message || data.error || 'Failed to save entry.');
           if (diarySubmitBtn) {
@@ -471,6 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
 // ==========================================================================
   // 7. FETCH & DISPLAY TASKS (FULL CONTAINER GRID LAYOUT)
   // ==========================================================================
