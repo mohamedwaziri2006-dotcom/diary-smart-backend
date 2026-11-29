@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 6. DIARY FORM & API INTEGRATION (IMEWEKWA ROUTE SAHIHI YA /UPLOAD)
+  // 6. DIARY FORM & API INTEGRATION
   // ==========================================================================
   const diaryForm = document.getElementById('diaryForm');
   if (diaryForm && window.location.pathname.includes('diary.html')) {
@@ -441,7 +441,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const currentEditId = localStorage.getItem('editId');
-        // Hapa tunatumia /upload badala ya /add ili kuendana na diaryRoutes.js
         const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/upload`;
         const method = currentEditId ? 'PUT' : 'POST';
 
@@ -494,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 7. FETCH & DISPLAY TASKS
+  // 7. FETCH & DISPLAY TASKS (TASKS.HTML)
   // ==========================================================================
   const taskGrid = document.querySelector('.grid-dashboard') || document.querySelector('main') || document.body;
   if (window.location.pathname.includes('tasks.html')) {
@@ -526,15 +525,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
           containerArea.innerHTML = '';
 
-          if (tasks.length > 0) {
-            tasks.sort((a, b) => {
+          // Chuja tuweke pembeni malengo (Goals) ili zibaki Diary za kawaida kwenye tasks
+          const diaryTasks = tasks.filter(task => task.details !== 'Goal item');
+
+          if (diaryTasks.length > 0) {
+            diaryTasks.sort((a, b) => {
               const dateDiff = new Date(b.date) - new Date(a.date);
               if (dateDiff !== 0) return dateDiff;
               return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
             });
 
             const groupsMap = new Map();
-            tasks.forEach(task => {
+            diaryTasks.forEach(task => {
               const taskDate = task.date ? task.date.split('T')[0] : 'No Date';
               if (!groupsMap.has(taskDate)) {
                 groupsMap.set(taskDate, []);
@@ -618,7 +620,113 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 7.5 FETCH & DISPLAY ALL ATTACHMENTS (FOR ATTACHMENTS.HTML)
+  // 7.2 FETCH & DISPLAY GOALS (GOALS.HTML)
+  // ==========================================================================
+  const goalEntryForm = document.getElementById('goalEntryForm');
+  if (goalEntryForm && window.location.pathname.includes('goals.html')) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const goalTitleInput = document.getElementById('goalTitleInput');
+    const goalDateInput = document.getElementById('goalDateInput');
+    const goalsListArea = document.getElementById('goalsListArea');
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    if (goalDateInput) goalDateInput.value = todayStr;
+
+    async function fetchGoals() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
+          method: 'GET',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await response.json();
+
+        if (response.ok && Array.isArray(data)) {
+          if (!goalsListArea) return;
+          goalsListArea.innerHTML = '';
+
+          // Chuja tuchukue zile tu ambazo ni malengo (Goals)
+          const goalsList = data.filter(item => item.details === 'Goal item');
+
+          if (goalsList.length > 0) {
+            const grid = document.createElement('div');
+            grid.style.cssText = 'display: flex; flex-direction: column; gap: 12px;';
+
+            goalsList.forEach(goal => {
+              const card = document.createElement('div');
+              card.style.cssText = 'background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);';
+
+              card.innerHTML = `
+                <div>
+                  <strong style="font-size: 1rem; color: #0f172a; display: block; margin-bottom: 4px;">🎯 ${goal.title}</strong>
+                  <span style="font-size: 0.8rem; color: #64748b;">📅 Deadline: ${goal.date ? goal.date.split('T')[0] : 'N/A'}</span>
+                </div>
+                <button class="delete-goal-btn" data-id="${goal._id}" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
+              `;
+
+              card.querySelector('.delete-goal-btn').addEventListener('click', async () => {
+                try {
+                  const delRes = await fetch(`${API_BASE_URL}/api/diary/delete/${goal._id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                  });
+                  if (delRes.ok) {
+                    fetchGoals();
+                  }
+                } catch (err) {
+                  console.error('Error deleting goal:', err);
+                }
+              });
+
+              grid.appendChild(card);
+            });
+
+            goalsListArea.appendChild(grid);
+          } else {
+            goalsListArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 30px;">No goals saved yet. Set a new goal above!</p>';
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching goals:', error);
+      }
+    }
+
+    goalEntryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = goalTitleInput ? goalTitleInput.value.trim() : '';
+      const date = goalDateInput ? goalDateInput.value : todayStr;
+      const userId = localStorage.getItem('userId');
+
+      if (!title) return;
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/diary/upload`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ userId, title, details: 'Goal item', mood: 'Productive', date })
+        });
+
+        if (response.ok) {
+          goalTitleInput.value = '';
+          fetchGoals();
+        }
+      } catch (err) {
+        console.error('Error saving goal:', err);
+      }
+    });
+
+    fetchGoals();
+  }
+
+  // ==========================================================================
+  // 7.5 FETCH & DISPLAY ALL ATTACHMENTS (ATTACHMENTS.HTML)
   // ==========================================================================
   if (window.location.pathname.includes('attachments.html')) {
     const token = localStorage.getItem('token');
