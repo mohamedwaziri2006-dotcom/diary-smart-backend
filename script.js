@@ -96,35 +96,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // File selection listener for diary attachment
-  const diaryFileInput = document.getElementById('diaryFile');
-  if (diaryFileInput) {
-    diaryFileInput.addEventListener('change', function() {
-      const fileNameDisplay = document.getElementById('fileNameDisplay');
-      if (!fileNameDisplay) return;
-      
-      if (this.files && this.files[0]) {
-        fileNameDisplay.textContent = `📎 ${this.files[0].name}`;
-        fileNameDisplay.style.color = '#10b981';
-      } else {
-        fileNameDisplay.textContent = '';
-      }
-    });
-  }
-
   // ==========================================================================
   // 1. MOOD SELECTOR & CATEGORY PILLS
   // ==========================================================================
   const moodBtns = document.querySelectorAll('.mood-btn');
   moodBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      moodBtns.forEach(b => b.classList.remove('selected', 'active'));
+      moodBtns.forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
-      
-      const moodInput = document.getElementById('entryMood');
-      if (moodInput) {
-        moodInput.value = btn.getAttribute('data-mood') || btn.textContent.trim();
-      }
     });
   });
 
@@ -379,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 6. DIARY FORM & API INTEGRATION
+  // 6. DIARY FORM & API INTEGRATION (ADD OR UPDATE)
   // ==========================================================================
   const diaryForm = document.getElementById('diaryForm');
   if (diaryForm && window.location.pathname.includes('diary.html')) {
@@ -389,14 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const editId = localStorage.getItem('editId');
     if (editId) {
-      const titleField = document.getElementById('entryTitle');
-      const moodField = document.getElementById('entryMood');
-      const detailsField = document.getElementById('entryDetails');
-
-      if (titleField) titleField.value = localStorage.getItem('editTitle') || '';
+      document.getElementById('entryTitle').value = localStorage.getItem('editTitle') || '';
       if (entryDateInput) entryDateInput.value = localStorage.getItem('editDate') ? localStorage.getItem('editDate').split('T')[0] : todayStr;
-      if (moodField) moodField.value = localStorage.getItem('editMood') || 'Happy';
-      if (detailsField) detailsField.value = localStorage.getItem('editDetails') || '';
+      document.getElementById('entryMood').value = localStorage.getItem('editMood') || 'Happy';
+      document.getElementById('entryDetails').value = localStorage.getItem('editDetails') || '';
 
       const submitBtn = diaryForm.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.textContent = 'Update Diary';
@@ -413,7 +388,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const dateInput = document.getElementById('entryDate');
       const moodInput = document.getElementById('entryMood');
       const contentInput = document.getElementById('entryDetails');
-      const fileInput = document.getElementById('diaryFile');
       const diarySubmitBtn = diaryForm.querySelector('button[type="submit"]');
 
       const title = titleInput ? titleInput.value.trim() : '';
@@ -436,44 +410,33 @@ document.addEventListener('DOMContentLoaded', () => {
       if (diarySubmitBtn) {
         originalDiaryBtnText = diarySubmitBtn.innerHTML;
         diarySubmitBtn.disabled = true;
-        diarySubmitBtn.innerHTML = 'Saving entry & file...';
+        diarySubmitBtn.innerHTML = 'Saving...';
       }
 
       try {
         const currentEditId = localStorage.getItem('editId');
-        const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/upload`;
+        const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/add`;
         const method = currentEditId ? 'PUT' : 'POST';
-
-        const formData = new FormData();
-        formData.append('userId', userId);
-        formData.append('title', title);
-        formData.append('date', date);
-        formData.append('mood', mood);
-        formData.append('details', details);
-        formData.append('content', details);
-
-        if (fileInput && fileInput.files[0]) {
-          formData.append('file', fileInput.files[0]);
-        }
 
         const response = await fetch(url, {
           method: method,
           headers: {
+            'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
           },
-          body: formData
+          body: JSON.stringify({ userId, title, date, mood, details })
         });
 
         const data = await response.json();
 
-        if (response.ok && data.success) {
+        if (response.ok) {
           localStorage.removeItem('editId');
           localStorage.removeItem('editTitle');
           localStorage.removeItem('editDate');
           localStorage.removeItem('editMood');
           localStorage.removeItem('editDetails');
 
-          showAlert('success', 'Saved!', 'Your diary entry and file have been successfully saved!', 'tasks.html');
+          showAlert('success', 'Saved!', 'Your diary entry has been successfully saved!', 'tasks.html');
         } else {
           showAlert('error', 'Error!', data.message || data.error || 'Failed to save entry.');
           if (diarySubmitBtn) {
@@ -493,7 +456,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 7. FETCH & DISPLAY TASKS (TASKS.HTML)
+  // 7. FETCH & DISPLAY TASKS (FULL CONTAINER GRID LAYOUT)
   // ==========================================================================
   const taskGrid = document.querySelector('.grid-dashboard') || document.querySelector('main') || document.body;
   if (window.location.pathname.includes('tasks.html')) {
@@ -525,18 +488,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
           containerArea.innerHTML = '';
 
-          // Chuja tuweke pembeni malengo (Goals) ili zibaki Diary za kawaida kwenye tasks
-          const diaryTasks = tasks.filter(task => task.details !== 'Goal item');
-
-          if (diaryTasks.length > 0) {
-            diaryTasks.sort((a, b) => {
+          if (tasks.length > 0) {
+            tasks.sort((a, b) => {
               const dateDiff = new Date(b.date) - new Date(a.date);
               if (dateDiff !== 0) return dateDiff;
               return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
             });
 
             const groupsMap = new Map();
-            diaryTasks.forEach(task => {
+            tasks.forEach(task => {
               const taskDate = task.date ? task.date.split('T')[0] : 'No Date';
               if (!groupsMap.has(taskDate)) {
                 groupsMap.set(taskDate, []);
@@ -568,23 +528,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 taskCard.className = 'card';
                 taskCard.style.cssText = 'background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
 
-                let viewFileBtnHtml = '';
-                if (task.fileUrl) {
-                  viewFileBtnHtml = `
-                    <a href="${task.fileUrl}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 12px; background: #e0f2fe; color: #0284c7; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; width: fit-content;">
-                      <i class="fa-solid fa-paperclip"></i> View Attachment
-                    </a>
-                  `;
-                }
-
                 taskCard.innerHTML = `
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                       <strong style="font-size: 1.1rem; color: #0f172a;">${task.title}</strong>
                       <span style="font-size: 0.75rem; background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Mood: ${task.mood || 'Happy'}</span>
                     </div>
-                    <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 10px; word-break: break-word;">${task.details || task.content || ''}</p>
-                    ${viewFileBtnHtml}
+                    <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 15px; word-break: break-word;">${task.details || task.content || ''}</p>
                   </div>
                   
                   <div style="display: flex; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
@@ -620,184 +570,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 7.2 FETCH & DISPLAY GOALS (GOALS.HTML)
-  // ==========================================================================
-  const goalEntryForm = document.getElementById('goalEntryForm');
-  if (goalEntryForm && window.location.pathname.includes('goals.html')) {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'index.html';
-      return;
-    }
-
-    const goalTitleInput = document.getElementById('goalTitleInput');
-    const goalDateInput = document.getElementById('goalDateInput');
-    const goalsListArea = document.getElementById('goalsListArea');
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    if (goalDateInput) goalDateInput.value = todayStr;
-
-    async function fetchGoals() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
-          method: 'GET',
-          headers: { 'Authorization': 'Bearer ' + token }
-        });
-        const data = await response.json();
-
-        if (response.ok && Array.isArray(data)) {
-          if (!goalsListArea) return;
-          goalsListArea.innerHTML = '';
-
-          // Chuja tuchukue zile tu ambazo ni malengo (Goals)
-          const goalsList = data.filter(item => item.details === 'Goal item');
-
-          if (goalsList.length > 0) {
-            const grid = document.createElement('div');
-            grid.style.cssText = 'display: flex; flex-direction: column; gap: 12px;';
-
-            goalsList.forEach(goal => {
-              const card = document.createElement('div');
-              card.style.cssText = 'background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);';
-
-              card.innerHTML = `
-                <div>
-                  <strong style="font-size: 1rem; color: #0f172a; display: block; margin-bottom: 4px;">🎯 ${goal.title}</strong>
-                  <span style="font-size: 0.8rem; color: #64748b;">📅 Deadline: ${goal.date ? goal.date.split('T')[0] : 'N/A'}</span>
-                </div>
-                <button class="delete-goal-btn" data-id="${goal._id}" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
-              `;
-
-              card.querySelector('.delete-goal-btn').addEventListener('click', async () => {
-                try {
-                  const delRes = await fetch(`${API_BASE_URL}/api/diary/delete/${goal._id}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': 'Bearer ' + token }
-                  });
-                  if (delRes.ok) {
-                    fetchGoals();
-                  }
-                } catch (err) {
-                  console.error('Error deleting goal:', err);
-                }
-              });
-
-              grid.appendChild(card);
-            });
-
-            goalsListArea.appendChild(grid);
-          } else {
-            goalsListArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 30px;">No goals saved yet. Set a new goal above!</p>';
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching goals:', error);
-      }
-    }
-
-    goalEntryForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = goalTitleInput ? goalTitleInput.value.trim() : '';
-      const date = goalDateInput ? goalDateInput.value : todayStr;
-      const userId = localStorage.getItem('userId');
-
-      if (!title) return;
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/diary/upload`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
-          body: JSON.stringify({ userId, title, details: 'Goal item', mood: 'Productive', date })
-        });
-
-        if (response.ok) {
-          goalTitleInput.value = '';
-          fetchGoals();
-        }
-      } catch (err) {
-        console.error('Error saving goal:', err);
-      }
-    });
-
-    fetchGoals();
-  }
-
-  // ==========================================================================
-  // 7.5 FETCH & DISPLAY ALL ATTACHMENTS (ATTACHMENTS.HTML)
-  // ==========================================================================
-  if (window.location.pathname.includes('attachments.html')) {
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      window.location.href = 'index.html';
-      return;
-    }
-
-    async function fetchAllAttachments() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
-          method: 'GET',
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
-        });
-
-        const tasks = await response.json();
-        const gridArea = document.getElementById('attachmentsGrid');
-
-        if (!gridArea) return;
-        gridArea.innerHTML = '';
-
-        if (response.ok && Array.isArray(tasks)) {
-          const attachedEntries = tasks.filter(task => task.fileUrl && task.fileUrl.trim() !== '');
-
-          if (attachedEntries.length > 0) {
-            const cardsGrid = document.createElement('div');
-            cardsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 100%;';
-
-            attachedEntries.forEach(task => {
-              const card = document.createElement('div');
-              card.style.cssText = 'background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
-
-              const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(task.fileUrl);
-              let previewHtml = isImage 
-                ? `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />`
-                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 10px; color: #0284c7; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 2rem;"></i> Document File</div>`;
-
-              card.innerHTML = `
-                <div>
-                  ${previewHtml}
-                  <h4 style="margin: 0 0 6px 0; font-size: 1rem; color: #0f172a;">${task.title}</h4>
-                  <p style="margin: 0 0 10px 0; font-size: 0.8rem; color: #64748b;">Date: ${task.date ? task.date.split('T')[0] : 'N/A'}</p>
-                </div>
-                <a href="${task.fileUrl}" target="_blank" style="display: block; text-align: center; padding: 8px; background: #0284c7; color: white; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
-                  Open File
-                </a>
-              `;
-              cardsGrid.appendChild(card);
-            });
-
-            gridArea.appendChild(cardsGrid);
-          } else {
-            gridArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 40px; width: 100%;">Hakuna mafaili yoyote yaliyowekwa kwenye diary zako bado.</p>';
-          }
-        }
-      } catch (err) {
-        console.error('Error loading attachments:', err);
-        const gridArea = document.getElementById('attachmentsGrid');
-        if (gridArea) {
-          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Imeshindikana kupakia mafaili.</p>';
-        }
-      }
-    }
-
-    fetchAllAttachments();
-  }
-
-  // ==========================================================================
   // 8. PROFILE MODAL & USER INFO HANDLING
   // ==========================================================================
   const profileIcon = document.getElementById('profileIcon');
@@ -830,6 +602,201 @@ document.addEventListener('DOMContentLoaded', () => {
     logoutBtn.addEventListener('click', () => {
       localStorage.clear();
       window.location.href = 'index.html';
+    });
+  }
+
+  // ==========================================================================
+  // 9. GOALS TRACKER LOGIC
+  // ==========================================================================
+  if (window.location.pathname.includes('goals.html')) {
+    
+    const goalEntryForm = document.getElementById('goalEntryForm');
+    const goalTitleInput = document.getElementById('goalTitleInput');
+    const goalDateInput = document.getElementById('goalDateInput');
+    const goalDetailsInput = document.getElementById('goalDetailsInput');
+    const editGoalIdField = document.getElementById('editGoalId');
+    const goalSubmitBtn = document.getElementById('goalSubmitBtn');
+    const goalCancelEditBtn = document.getElementById('goalCancelEditBtn');
+    const goalFormHeading = document.getElementById('goalFormHeading');
+    const targetArea = document.getElementById('goalsListArea');
+
+    const todayFormatted = new Date().toISOString().split('T')[0];
+    if (goalDateInput && !goalDateInput.value) {
+      goalDateInput.value = todayFormatted;
+    }
+
+    if (goalEntryForm) {
+      goalEntryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const title = goalTitleInput.value.trim();
+        const date = goalDateInput.value;
+        const details = goalDetailsInput.value.trim();
+        const editId = editGoalIdField.value;
+        const userId = localStorage.getItem('userId');
+
+        if (!userId) {
+          showAlert('error', 'Session Expired!', 'Please login to save goals.', 'index.html');
+          return;
+        }
+
+        if (!title) {
+          showAlert('error', 'Validation Error', 'Please enter a goal title.');
+          return;
+        }
+
+        let originalBtnText = goalSubmitBtn.textContent;
+        goalSubmitBtn.disabled = true;
+        goalSubmitBtn.textContent = 'Saving...';
+
+        try {
+          const url = editId ? `${API_BASE_URL}/api/goals/update/${editId}` : `${API_BASE_URL}/api/goals/add`;
+          const method = editId ? 'PUT' : 'POST';
+
+          const response = await fetch(url, {
+            method: method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+            },
+            body: JSON.stringify({ userId, title, date, details })
+          });
+
+          if (response.ok) {
+            goalEntryForm.reset();
+            editGoalIdField.value = '';
+            goalSubmitBtn.textContent = 'Save Goal';
+            goalFormHeading.textContent = 'Set New Goal.';
+            if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'none';
+            goalDateInput.value = new Date().toISOString().split('T')[0];
+
+            fetchGoals();
+          } else {
+            const errData = await response.json();
+            showAlert('error', 'Failed', errData.message || 'Failed to save goal.');
+          }
+        } catch (error) {
+          console.error('Goal Save Error:', error);
+          showAlert('error', 'Error', 'Network connection error.');
+        } finally {
+          goalSubmitBtn.disabled = false;
+          goalSubmitBtn.textContent = originalBtnText;
+        }
+      });
+    }
+
+    if (goalCancelEditBtn) {
+      goalCancelEditBtn.addEventListener('click', () => {
+        goalEntryForm.reset();
+        editGoalIdField.value = '';
+        goalSubmitBtn.textContent = 'Save Goal';
+        goalFormHeading.textContent = 'Set New Goal.';
+        goalCancelEditBtn.style.display = 'none';
+        goalDateInput.value = new Date().toISOString().split('T')[0];
+      });
+    }
+
+    async function fetchGoals() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/goals/my-goals`, {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+          }
+        });
+
+        const goals = await response.json();
+
+        if (response.ok && Array.isArray(goals)) {
+          if (!targetArea) return;
+          targetArea.innerHTML = '';
+
+          if (goals.length === 0) {
+            targetArea.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">No goals found. Set one above!</p>';
+            return;
+          }
+
+          goals.sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
+
+          goals.forEach(goal => {
+            const goalCard = document.createElement('div');
+            goalCard.className = 'card';
+            goalCard.style.cssText = `margin-bottom: 12px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: flex-start; ${goal.completed ? 'opacity: 0.6; background: #f8fafc;' : ''}`;
+
+            goalCard.innerHTML = `
+              <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1;">
+                <input type="checkbox" class="complete-checkbox" ${goal.completed ? 'checked' : ''} style="width: 20px; height: 20px; cursor: pointer; margin-top: 3px;">
+                <div style="flex: 1;">
+                  <h4 style="margin: 0 0 4px 0; font-size: 1rem; ${goal.completed ? 'text-decoration: line-through; color: #888;' : 'color: #1e293b;'}">${goal.title || goal.goalText}</h4>
+                  ${goal.details ? `<p style="margin: 0 0 6px 0; font-size: 0.85rem; color: #475569; word-break: break-word;">${goal.details}</p>` : ''}
+                  <span style="font-size: 0.75rem; color: #64748b;">Target: ${goal.date ? goal.date.split('T')[0] : 'Today'}</span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="update-goal-btn" style="padding: 6px 12px; background: #f59e0b; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+                <button class="delete-goal-btn" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
+              </div>
+            `;
+
+            const checkbox = goalCard.querySelector('.complete-checkbox');
+            checkbox.addEventListener('change', async () => {
+              try {
+                await fetch(`${API_BASE_URL}/api/goals/update/${goal._id}`, {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+                  },
+                  body: JSON.stringify({ completed: checkbox.checked })
+                });
+                fetchGoals();
+              } catch (err) {
+                console.error('Error updating status:', err);
+              }
+            });
+
+            goalCard.querySelector('.delete-goal-btn').addEventListener('click', async () => {
+              try {
+                const res = await fetch(`${API_BASE_URL}/api/goals/delete/${goal._id}`, {
+                  method: 'DELETE',
+                  headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') }
+                });
+                if (res.ok) fetchGoals();
+              } catch (err) {
+                console.error('Delete Goal Error:', err);
+              }
+            });
+
+            goalCard.querySelector('.update-goal-btn').addEventListener('click', () => {
+              goalTitleInput.value = goal.title || goal.goalText || '';
+              goalDateInput.value = goal.date ? goal.date.split('T')[0] : todayFormatted;
+              goalDetailsInput.value = goal.details || '';
+              editGoalIdField.value = goal._id;
+              goalSubmitBtn.textContent = 'Update Goal';
+              goalFormHeading.textContent = 'Edit Goal.';
+              if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'inline-block';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            targetArea.appendChild(goalCard);
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching goals:', err);
+      }
+    }
+
+    fetchGoals();
+  }
+
+  // ==========================================================================
+  // 10. SERVICE WORKER REGISTRATION (ADDED FOR PWA OFFLINE SUPPORT)
+  // ==========================================================================
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => console.log('Service Worker registered successfully:', reg.scope))
+        .catch((err) => console.log('Service Worker registration failed:', err));
     });
   }
 
