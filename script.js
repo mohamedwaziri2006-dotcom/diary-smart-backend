@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ==========================================================================
+// ==========================================================================
   // 7. FETCH & DISPLAY TASKS (FULL CONTAINER GRID LAYOUT)
   // ==========================================================================
   const taskGrid = document.querySelector('.grid-dashboard') || document.querySelector('main') || document.body;
@@ -528,6 +528,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 taskCard.className = 'card';
                 taskCard.style.cssText = 'background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
 
+                let viewFileBtnHtml = '';
+                if (task.fileUrl) {
+                  viewFileBtnHtml = `
+                    <a href="${task.fileUrl}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 12px; background: #e0f2fe; color: #0284c7; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; width: fit-content;">
+                      <i class="fa-solid fa-paperclip"></i> View Attachment
+                    </a>
+                  `;
+                }
+
                 taskCard.innerHTML = `
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -535,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
                       <span style="font-size: 0.75rem; background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Mood: ${task.mood || 'Happy'}</span>
                     </div>
                     <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 15px; word-break: break-word;">${task.details || task.content || ''}</p>
+                    ${viewFileBtnHtml}
                   </div>
                   
                   <div style="display: flex; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
@@ -568,7 +578,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchTasks();
   }
-
   // ==========================================================================
   // 8. PROFILE MODAL & USER INFO HANDLING
   // ==========================================================================
@@ -788,7 +797,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchGoals();
   }
+// ==========================================================================
+  // FETCH & DISPLAY ALL ATTACHMENTS (FOR ATTACHMENTS.HTML)
+  // ==========================================================================
+  if (window.location.pathname.includes('attachments.html')) {
+    const token = localStorage.getItem('token');
 
+    if (!token) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    async function fetchAllAttachments() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        const tasks = await response.json();
+        const gridArea = document.getElementById('attachmentsGrid');
+
+        if (!gridArea) return;
+        gridArea.innerHTML = '';
+
+        if (response.ok && Array.isArray(tasks)) {
+          // Chuja tuchukue zile tu zenye fileUrl
+          const attachedEntries = tasks.filter(task => task.fileUrl && task.fileUrl.trim() !== '');
+
+          if (attachedEntries.length > 0) {
+            const cardsGrid = document.createElement('div');
+            cardsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 100%;';
+
+            attachedEntries.forEach(task => {
+              const card = document.createElement('div');
+              card.style.cssText = 'background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
+
+              const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(task.fileUrl);
+              let previewHtml = isImage 
+                ? `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />`
+                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 10px; color: #0284c7; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 2rem;"></i> Document File</div>`;
+
+              card.innerHTML = `
+                <div>
+                  ${previewHtml}
+                  <h4 style="margin: 0 0 6px 0; font-size: 1rem; color: #0f172a;">${task.title}</h4>
+                  <p style="margin: 0 0 10px 0; font-size: 0.8rem; color: #64748b;">Date: ${task.date ? task.date.split('T')[0] : 'N/A'}</p>
+                </div>
+                <a href="${task.fileUrl}" target="_blank" style="display: block; text-align: center; padding: 8px; background: #0284c7; color: white; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+                  Open File
+                </a>
+              `;
+              cardsGrid.appendChild(card);
+            });
+
+            gridArea.appendChild(cardsGrid);
+          } else {
+            gridArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 40px; width: 100%;">Hakuna mafaili yoyote yaliyowekwa kwenye diary zako bado.</p>';
+          }
+        }
+      } catch (err) {
+        console.error('Error loading attachments:', err);
+        const gridArea = document.getElementById('attachmentsGrid');
+        if (gridArea) {
+          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Imeshindikana kupakia mafaili.</p>';
+        }
+      }
+    }
+
+    fetchAllAttachments();
+  }
   // ==========================================================================
   // 10. SERVICE WORKER REGISTRATION (ADDED FOR PWA OFFLINE SUPPORT)
   // ==========================================================================
