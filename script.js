@@ -356,8 +356,120 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
-  
+// ==========================================================================
+  // 6. DIARY FORM & API INTEGRATION (FOR MULTIPART FILE UPLOAD)
   // ==========================================================================
+  const diaryForm = document.getElementById('diaryForm');
+  if (diaryForm && window.location.pathname.includes('diary.html')) {
+    
+    const entryDateInput = document.getElementById('entryDate');
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const editId = localStorage.getItem('editId');
+    if (editId) {
+      const titleField = document.getElementById('entryTitle');
+      const moodField = document.getElementById('entryMood');
+      const detailsField = document.getElementById('entryDetails');
+
+      if (titleField) titleField.value = localStorage.getItem('editTitle') || '';
+      if (entryDateInput) entryDateInput.value = localStorage.getItem('editDate') ? localStorage.getItem('editDate').split('T')[0] : todayStr;
+      if (moodField) moodField.value = localStorage.getItem('editMood') || 'Happy';
+      if (detailsField) detailsField.value = localStorage.getItem('editDetails') || '';
+
+      const submitBtn = diaryForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = 'Update Diary';
+    } else {
+      if (entryDateInput) {
+        entryDateInput.value = todayStr;
+      }
+    }
+
+    diaryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const titleInput = document.getElementById('entryTitle');
+      const dateInput = document.getElementById('entryDate');
+      const moodInput = document.getElementById('entryMood');
+      const contentInput = document.getElementById('entryDetails');
+      const fileInput = document.getElementById('diaryFile');
+      const diarySubmitBtn = diaryForm.querySelector('button[type="submit"]');
+
+      const title = titleInput ? titleInput.value.trim() : '';
+      const date = dateInput ? dateInput.value : todayStr;
+      const mood = moodInput ? moodInput.value : 'Happy';
+      const details = contentInput ? contentInput.value.trim() : '';
+      const userId = localStorage.getItem('userId');
+
+      if (!userId) {
+        showAlert('error', 'Session Expired!', 'Please login to save your entries.', 'index.html');
+        return;
+      }
+
+      if (!title || !details) {
+        showAlert('error', 'Validation Error', 'Please fill in both title and memory details.');
+        return;
+      }
+
+      let originalDiaryBtnText = 'Keep a Diary';
+      if (diarySubmitBtn) {
+        originalDiaryBtnText = diarySubmitBtn.innerHTML;
+        diarySubmitBtn.disabled = true;
+        diarySubmitBtn.innerHTML = 'Saving entry & file...';
+      }
+
+      try {
+        const currentEditId = localStorage.getItem('editId');
+        // Hapa inatumia /upload kwenye POST au /update/:id kwenye PUT na FormData
+        const url = currentEditId ? `${API_BASE_URL}/api/diary/update/${currentEditId}` : `${API_BASE_URL}/api/diary/upload`;
+        const method = currentEditId ? 'PUT' : 'POST';
+
+        const formData = new FormData();
+        formData.append('userId', userId);
+        formData.append('title', title);
+        formData.append('date', date);
+        formData.append('mood', mood);
+        formData.append('details', details);
+        formData.append('content', details);
+
+        if (fileInput && fileInput.files[0]) {
+          formData.append('file', fileInput.files[0]);
+        }
+
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          localStorage.removeItem('editId');
+          localStorage.removeItem('editTitle');
+          localStorage.removeItem('editDate');
+          localStorage.removeItem('editMood');
+          localStorage.removeItem('editDetails');
+
+          showAlert('success', 'Saved!', 'Your diary entry and file have been successfully saved!', 'tasks.html');
+        } else {
+          showAlert('error', 'Error!', data.message || data.error || 'Failed to save entry.');
+          if (diarySubmitBtn) {
+            diarySubmitBtn.disabled = false;
+            diarySubmitBtn.innerHTML = originalDiaryBtnText;
+          }
+        }
+      } catch (error) {
+        console.error('Diary Save/Update Error:', error);
+        showAlert('error', 'Network Error!', 'Failed to connect to backend database.');
+        if (diarySubmitBtn) {
+          diarySubmitBtn.disabled = false;
+          diarySubmitBtn.innerHTML = originalDiaryBtnText;
+        }
+      }
+    });
+  }// ==========================================================================
   // 6. DIARY FORM & API INTEGRATION (FOR MULTIPART FILE UPLOAD)
   // ==========================================================================
   const diaryForm = document.getElementById('diaryForm');
