@@ -611,8 +611,8 @@ window.addEventListener('load', () => {
       splashScreen.style.opacity = '0';
       setTimeout(() => {
         splashScreen.style.display = 'none';
-      }, 1200); // Muda wa kufifia taratibu
-    }, 6000); // Inasubiri sekunde 3 ndipo inaondoka
+      }, 600); // Muda wa kufifia taratibu
+    }, 3000); // Inasubiri sekunde 3 ndipo inaondoka
   }
 });
   // ==========================================================================
