@@ -310,7 +310,7 @@ button, input, textarea, select {
   box-shadow: 0 4px 12px rgba(212, 109, 37, 0.3);
 }
 .auth-page{
-  background: linear-gradient(135deg, #fca859, #FFF6A1);
+  background: linear-gradient(135deg, #fca859);
 }
 /* ==========================================================================
    6. FORM INPUT & CHECKBOX STYLES
