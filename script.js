@@ -603,7 +603,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchTasks();
   }
-
+window.addEventListener('load', () => {
+  const splashScreen = document.getElementById('splash-screen');
+  if (splashScreen) {
+    // Badilisha muda hapa (milisekunde 3000 = sekunde 3 kamili)
+    setTimeout(() => {
+      splashScreen.style.opacity = '0';
+      setTimeout(() => {
+        splashScreen.style.display = 'none';
+      }, 1200); // Muda wa kufifia taratibu
+    }, 6000); // Inasubiri sekunde 3 ndipo inaondoka
+  }
+});
   // ==========================================================================
   // 8. PROFILE MODAL & USER INFO HANDLING
   // ==========================================================================
