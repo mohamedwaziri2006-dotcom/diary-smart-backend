@@ -606,13 +606,12 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('load', () => {
   const splashScreen = document.getElementById('splash-screen');
   if (splashScreen) {
-    // Badilisha muda hapa (milisekunde 3000 = sekunde 3 kamili)
     setTimeout(() => {
       splashScreen.style.opacity = '0';
       setTimeout(() => {
         splashScreen.style.display = 'none';
-      }, 600); // Muda wa kufifia taratibu
-    }, 3000); // Inasubiri sekunde 3 ndipo inaondoka
+      }, 500); // Muda wa kufifia
+    }, 3200); // Inafunga rasmi baada ya sekunde 3.2
   }
 });
   // ==========================================================================
