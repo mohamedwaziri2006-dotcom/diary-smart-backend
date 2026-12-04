@@ -32,9 +32,9 @@ router.put('/update/:id', verifyToken, upload.single('file'), addDiaryEntry);
 router.delete('/delete/:id', verifyToken, async (req, res) => {
   try {
     await Diary.findByIdAndDelete(req.params.id);
-    res.status(200).json({ success: true, message: 'Imefutwa mafanikio' });
+    res.status(200).json({ success: true, message: 'Deleted successfully' });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Imeshindikana kufuta' });
+    res.status(500).json({ success: false, message: 'Failed to delete' });
   }
 });
 

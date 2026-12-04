@@ -4,13 +4,13 @@ const verifyToken = (req, res, next) => {
   const authHeader = req.headers['authorization'] || req.headers['Authorization'];
   
   if (!authHeader) {
-    return res.status(401).json({ message: 'Hakuna token, ruhusa imekataliwa' });
+    return res.status(401).json({ message: 'No token; permission denied' });
   }
 
   const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : authHeader;
 
   if (!token) {
-    return res.status(401).json({ message: 'Fomati ya token si sahihi' });
+    return res.status(401).json({ message: 'Invalid token format' });
   }
 
   try {
@@ -18,7 +18,7 @@ const verifyToken = (req, res, next) => {
     req.user = verified; // Inatoa ID ya mtumiaji
     next();
   } catch (err) {
-    res.status(403).json({ message: 'Token si sahihi au imeisha muda wake' });
+    res.status(403).json({ message: 'The token is invalid or has expired' });
   }
 };
 

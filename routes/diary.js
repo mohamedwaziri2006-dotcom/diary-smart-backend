@@ -6,14 +6,14 @@ const Diary = require('../models/Diary');
 // Middleware ya kuhakiki kama mtumiaji ameingia (Auth Middleware)
 const auth = (req, res, next) => {
   const token = req.header('Authorization');
-  if (!token) return res.status(401).json({ message: 'Huna ruhusa, tafadhali ingia kwanza' });
+  if (!token) return res.status(401).json({ message: 'You don’t have permission. Please log in first' });
 
   try {
     const decoded = jwt.verify(token.replace('Bearer ', ''), process.env.JWT_SECRET);
     req.userId = decoded.id || decoded._id;
     next();
   } catch (err) {
-    res.status(400).json({ message: 'Token si sahihi au imeisha muda' });
+    res.status(400).json({ message: 'The token is invalid or has expired' });
   }
 };
 
@@ -23,7 +23,7 @@ router.post('/add', auth, async (req, res) => {
     const { title, date, mood, details, content } = req.body;
     
     if (!title || (!details && !content)) {
-      return res.status(400).json({ message: 'Tafadhali jaza kichwa cha habari na maelezo.' });
+      return res.status(400).json({ message: 'Please enter a title and description' });
     }
 
     const newDiary = new Diary({
@@ -35,7 +35,7 @@ router.post('/add', auth, async (req, res) => {
     });
 
     await newDiary.save();
-    res.status(201).json({ message: 'Diary imehifadhiwa kikamilifu!', diary: newDiary });
+    res.status(201).json({ message: 'Diary saved successfully!', diary: newDiary });
   } catch (error) {
     console.error('Add Diary Error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -65,10 +65,10 @@ router.put('/update/:id', auth, async (req, res) => {
     );
 
     if (!updatedEntry) {
-      return res.status(404).json({ message: 'Diary entry haipatikani au huna ruhusa' });
+      return res.status(404).json({ message: 'Diary entry not found or you don’t have permission to access it' });
     }
 
-    res.json({ message: 'Imesasishwa kikamilifu!', updatedEntry });
+    res.json({ message: 'Updated successfully!', updatedEntry });
   } catch (error) {
     console.error('Update Diary Error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -84,10 +84,10 @@ router.delete('/delete/:id', auth, async (req, res) => {
     });
 
     if (!deletedEntry) {
-      return res.status(404).json({ message: 'Diary entry haipatikani au huna ruhusa' });
+      return res.status(404).json({ message: 'Diary entry not found or you don’t have permission to access it' });
     }
 
-    res.json({ message: 'Imefutwa kikamilifu!' });
+    res.json({ message: 'Deleted successfully!' });
   } catch (error) {
     console.error('Delete Diary Error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });

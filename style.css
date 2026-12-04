@@ -1,17 +1,17 @@
 /* ==========================================================================
    DIARY SMART — GLOBAL STYLESHEET
    Brand Colors:
-   - Primary Background: #FFF6A1
-   - Primary Brand Color: #D46D25
-   - Secondary Color:     #FDC086
+- Primary Background: #
+- Primary Brand Color: #
+- Secondary Color:     #
    ========================================================================== */
 
 :root {
   --bg-primary: #FFF6A1;
   --bg-light: #FFFCED;
   --bg-white: #FFFFFF;
-  --brand-primary: #D46D25;
-  --brand-primary-hover: #B5581A;
+  --brand-primary: #b56722;
+  --brand-primary-hover: #b56722;
   --brand-secondary: #FDC086;
   --text-main: #2C221E;
   --text-muted: #7A6E65;
@@ -27,7 +27,7 @@
 }
 
 /* ==========================================================================
-   1. BASE RESETS & LAYOUT HACKS
+1. BASE RESETS & LAYOUT HACKS
    ========================================================================== */
 * {
   margin: 0;
@@ -72,7 +72,7 @@ button, input, textarea, select {
 }
 
 /* ==========================================================================
-   2. UTILITY COMPONENTS & CARDS
+2. UTILITY COMPONENTS & CARDS
    ========================================================================== */
 .container {
   width: 90%;
@@ -126,7 +126,7 @@ button, input, textarea, select {
 }
 
 .btn-secondary:hover {
-  background-color: #fca859;
+  background-color: #b56722;
   transform: translateY(-2px);
 }
 
@@ -148,7 +148,7 @@ button, input, textarea, select {
 }
 
 /* ==========================================================================
-   3. APP CONTAINER & MAIN CONTENT STRUCTURE
+3. APP CONTAINER & MAIN CONTENT STRUCTURE
    ========================================================================== */
 .app-container {
   display: flex;
@@ -192,6 +192,7 @@ button, input, textarea, select {
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .dashboard-content {
@@ -211,7 +212,7 @@ button, input, textarea, select {
 .col-12 { grid-column: span 12; }
 
 /* ==========================================================================
-   4. DIARY PAGE SPECIFIC LAYOUT & CARDS
+4. DIARY PAGE SPECIFIC LAYOUT & CARDS
    ========================================================================== */
 .diary-center-container {
   max-width: 720px;
@@ -262,7 +263,7 @@ button, input, textarea, select {
 }
 
 /* ==========================================================================
-   5. CATEGORY PILLS (HORIZONTAL ROW)
+5. CATEGORY PILLS (HORIZONTAL ROW)
    ========================================================================== */
 .category-pills-wrapper {
   display: flex;
@@ -309,11 +310,9 @@ button, input, textarea, select {
   border-color: var(--brand-primary);
   box-shadow: 0 4px 12px rgba(212, 109, 37, 0.3);
 }
-.auth-page{
-  background: linear-gradient(135deg, #D46D25);
-}
+
 /* ==========================================================================
-   6. FORM INPUT & CHECKBOX STYLES
+6. FORM INPUT & CHECKBOX STYLES
    ========================================================================== */
 .form-group {
   margin-bottom: 20px;
@@ -381,14 +380,15 @@ input[type="date"] {
   color: var(--brand-primary);
   font-weight: 700;
 }
-/* --- STYLES ZA SPLASH SCREEN MPYA (ICON + MSTARI UNAOJAA) --- */
+
+/* --- SPLASH SCREEN STYLES --- */
 #splash-screen {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #D46D25);
+  background: linear-gradient(135deg, #b56722);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -408,7 +408,6 @@ input[type="date"] {
   animation: pulseIcon 1.5s infinite ease-in-out;
 }
 
-/* Hii inasaidia kuficha background nyeupe kwenye picha ikiwa inatumika */
 .splash-logo-img {
   width: 120px;
   height: 120px;
@@ -428,7 +427,6 @@ input[type="date"] {
   color: #0f172a;
 }
 
-/* Sanduku la Mstari wa Kuload */
 .progress-bar-container {
   width: 240px;
   height: 6px;
@@ -439,7 +437,6 @@ input[type="date"] {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-/* Sehemu inayojaa kwenye mstari - imebadilishwa iwe sekunde 3.5 iende polepole */
 .progress-bar-fill {
   width: 0%;
   height: 100%;
@@ -455,7 +452,6 @@ input[type="date"] {
   letter-spacing: 0.5px;
 }
 
-/* Animations */
 @keyframes fillProgress {
   0% { width: 0%; }
   60% { width: 75%; }
@@ -466,8 +462,9 @@ input[type="date"] {
   0%, 100% { transform: scale(1); opacity: 0.9; }
   50% { transform: scale(1.08); opacity: 1; }
 }
+
 /* ==========================================================================
-   7. BOTTOM NAVIGATION BAR (FOR MOBILE & DIARY SMART APP)
+7. BOTTOM NAVIGATION BAR
    ========================================================================== */
 .bottom-nav {
   position: fixed;
@@ -520,7 +517,7 @@ input[type="date"] {
 }
 
 /* ==========================================================================
-   8. AUTHENTICATION & LANDING PAGES
+8. AUTHENTICATION & LANDING PAGES (Likiwa na Smooth Slide-Up Animation)
    ========================================================================== */
 body.auth-page {
   min-height: 100vh;
@@ -530,7 +527,8 @@ body.auth-page {
   align-items: center;
   margin: 0;
   padding: 20px;
-  background-color: var(--brand-primary-hover);
+  background: linear-gradient(135deg, #b56722);
+  overflow: hidden;
 }
 
 body.auth-page .auth-wrapper {
@@ -541,11 +539,29 @@ body.auth-page .auth-wrapper {
 
 body.auth-page .auth-card {
   width: 100%;
-  background: var(--bg-white);
-  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
   padding: 32px 28px;
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  
+  /* Smooth Slide-Up Animation inayosubiri hadi Splash Screen iishe (3.2s) */
+  opacity: 0;
+  transform: translateY(40px);
+  animation: slideUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: 3.2s;
+}
+
+@keyframes slideUpSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .auth-header {
@@ -575,15 +591,15 @@ body.auth-page .auth-card {
 }
 
 /* ==========================================================================
-   9. MODALS & POP-UPS (TERMS & STATUS ALERTS)
+9. MODALS & POP-UPS (TERMS & STATUS ALERTS)
    ========================================================================== */
-.modal-overlay {
+.modal-overlay, .custom-modal, .custom-modal-overlay {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: rgba(44, 34, 30, 0.6) !important;
+  background: rgba(44, 34, 30, 0.65) !important;
   backdrop-filter: blur(4px);
   display: none !important;
   justify-content: center !important;
@@ -593,7 +609,7 @@ body.auth-page .auth-card {
   box-sizing: border-box;
 }
 
-.modal-overlay.active {
+.modal-overlay.active, .custom-modal.active, .custom-modal-overlay.active {
   display: flex !important;
 }
 
@@ -666,26 +682,43 @@ body.auth-page .auth-card {
   border-radius: 10px;
 }
 
-/* Status Icon & Alert Adjustments */
-.alert-card {
-  text-align: center;
-  padding: 32px 24px;
+.alert-card, .alert-card-box {
+  background: #FFFFFF;
+  border-radius: 24px;
   max-width: 380px;
+  width: 100%;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 16px 32px rgba(212, 109, 37, 0.2);
+  border: 1px solid rgba(212, 109, 37, 0.15);
+  box-sizing: border-box;
+  animation: modalScaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.status-icon-wrapper {
-  width: 64px;
-  height: 64px;
+@keyframes modalScaleUp {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.status-icon-wrapper, .status-icon-circle {
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px auto;
+  margin: 0 auto 20px auto;
   transition: var(--transition);
 }
 
-.status-icon-wrapper.success {
-  background: rgba(212, 109, 37, 0.15);
+.status-icon-wrapper.success, .status-icon-circle {
+  background: rgba(212, 109, 37, 0.12);
   color: var(--brand-primary);
 }
 
@@ -694,66 +727,43 @@ body.auth-page .auth-card {
   color: #dc3545;
 }
 
-.alert-title {
-  font-size: 1.3rem;
+.alert-title, .alert-card-title {
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--text-main);
   margin-bottom: 8px;
 }
 
-.alert-message {
-  font-size: 0.9rem;
+.alert-message, .alert-card-message {
+  font-size: 0.95rem;
   color: var(--text-muted);
   margin-bottom: 24px;
   line-height: 1.5;
 }
 
-/* ==========================================================================
-   10. RESPONSIVE BREAKPOINTS (MOBILE & TABLET FIXES)
-   ========================================================================== */
-@media (max-width: 768px) {
-  .grid-dashboard {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .col-8, .col-4, .col-12 {
-    width: 100% !important;
-  }
-
-  .dashboard-content {
-    padding: 16px;
-  }
-
-  .top-nav {
-    padding: 14px 16px;
-  }
-
-  .form-row {
-    flex-direction: column;
-    gap: 0;
-  }
-}
-
-/* Profile Modal Styles */
-.custom-modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
+.alert-card-btn {
   width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(212, 109, 37, 0.3);
 }
 
-.custom-modal.active {
-  display: flex;
+.alert-card-btn:hover {
+  background-color: var(--brand-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(212, 109, 37, 0.4);
 }
 
+/* ==========================================================================
+10. ADDITIONAL UTILITIES & PROFILE STYLES
+   ========================================================================== */
 .profile-card {
   background: #ffffff;
   padding: 20px;
@@ -781,7 +791,7 @@ body.auth-page .auth-card {
   display: flex;
   justify-content: center;
   margin-bottom: 15px;
-  color: #d97706;
+  color: #b56722;
 }
 
 .close-btn {
@@ -805,125 +815,12 @@ body.auth-page .auth-card {
 .logout-btn:hover {
   background: #b91c1c;
 }
-.custom-modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.custom-modal.active {
-  display: flex !important;
-}
-/* ==========================================================================
-   PASSWORD UPDATE SUCCESS POP-UP MODAL
-   ========================================================================== */
-.custom-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(44, 34, 30, 0.65);
-  backdrop-filter: blur(4px);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 99999;
-  padding: 16px;
-  box-sizing: border-box;
-}
-
-.custom-modal-overlay.active {
-  display: flex !important;
-}
-
-.alert-card-box {
-  background: #FFFFFF;
-  border-radius: 24px;
-  max-width: 380px;
-  width: 100%;
-  padding: 32px 24px;
-  text-align: center;
-  box-shadow: 0 16px 32px rgba(212, 109, 37, 0.2);
-  border: 1px solid rgba(212, 109, 37, 0.15);
-  box-sizing: border-box;
-  animation: modalScaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes modalScaleUp {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.status-icon-circle {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: rgba(212, 109, 37, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px auto;
-  color: #D46D25;
-}
-
-.alert-card-title {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #2C221E;
-  margin-bottom: 8px;
-}
-
-.alert-card-message {
-  font-size: 0.95rem;
-  color: #7A6E65;
-  margin-bottom: 24px;
-  line-height: 1.5;
-}
-
-.alert-card-btn {
-  width: 100%;
-  background-color: #D46D25;
-  color: #FFFFFF;
-  padding: 14px;
-  border-radius: 14px;
-  font-weight: 700;
-  font-size: 1rem;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(212, 109, 37, 0.3);
-}
-
-.alert-card-btn:hover {
-  background-color: #B5581A;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(212, 109, 37, 0.4);
-}
-/* Mpangilio wa Profaili na vichwa vya habari */
-.user-avatar {
-  cursor: pointer;
-}
 
 .profile-svg-icon {
   width: 22px;
   height: 22px;
 }
 
-/* Muonekano wa sehemu ya chini ya fomu (Keep a Diary na Icon ya Attach) */
 .form-footer-container {
   display: flex;
   justify-content: space-between;
@@ -931,14 +828,12 @@ body.auth-page .auth-card {
   margin-top: 20px;
 }
 
-/* Kundi linaloshikilia jina la faili na kitufe cha clip */
 .attach-group {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Kuonyesha jina la faili lililochaguliwa kwa mtindo mzuri mfupi */
 .file-name-display {
   font-size: 12px;
   color: #6c757d;
@@ -949,19 +844,17 @@ body.auth-page .auth-card {
   white-space: nowrap;
 }
 
-/* Kuficha kabisa input ya faili ya asili */
 .d-none {
   display: none !important;
 }
 
-/* Muonekano wa Kitufe cha Icon ya Paperclip */
 .attach-icon-btn {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid #d27d2d;
+  border: 1px solid #b56722;
   color: #fff;
-  background-color: #d27d2d;
+  background-color: #b56722;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -970,44 +863,29 @@ body.auth-page .auth-card {
   transition: all 0.2s ease-in-out;
 }
 
-/* Wakati mshale umekaa juu ya icon ya attach */
 .attach-icon-btn:hover {
-  background-color: #d27d2d !important;
+  background-color: #b56722 !important;
   color: white !important;
 }
 
-.attach-icon-btn i {
-  font-size: 16px;
-}
-/* Kichwa cha ukurasa wa Task Management */
 .tasks-page-title {
   font-size: 1.3rem;
   font-weight: 800;
-  color: var(--brand-primary, #d27d2d);
+  color: var(--brand-primary);
 }
 
-.user-avatar {
-  cursor: pointer;
-}
-
-.profile-svg-icon {
-  width: 22px;
-  height: 22px;
-}
-
-/* Kitufe cha kudumu juu (Sticky Attachment Button) */
 .sticky-attachment-bar {
   position: fixed;
-  bottom: 75px; /* Inakaa juu ya bottom navigation bar ili isiifunike */
-  right: 20px;  /* Inakaa upande wa kulia na nafasi kidogo ya pembezoni */
-  z-index: 999; /* Inahakikisha inakaa juu ya vipengele vingine vyote */
+  bottom: 75px;
+  right: 20px;
+  z-index: 999;
 }
 
 .btn-view-attachments {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #d27d2d;
+  background-color: #b56722;
   color: white;
   padding: 10px 16px;
   border-radius: 30px;
@@ -1027,7 +905,7 @@ body.auth-page .auth-card {
 .tasks-grid-margin {
   margin-top: 10px;
 }
-/* Muonekano wa Header ya Attachments */
+
 .attachments-header {
   display: flex;
   justify-content: space-between;
@@ -1035,7 +913,7 @@ body.auth-page .auth-card {
 }
 
 .back-to-diaries-link {
-  color: #d27d2d;
+  color: #b56722;
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
@@ -1046,14 +924,12 @@ body.auth-page .auth-card {
   color: #b56722;
 }
 
-/* Eneo kuu linalobeba mafaili */
 .attachments-container {
   max-width: 1100px;
   margin: 20px auto;
   padding: 0 20px;
 }
 
-/* Muonekano wa Grid ya Kadi za Attachments */
 .attachments-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -1088,7 +964,7 @@ body.auth-page .auth-card {
   justify-content: center;
   border-radius: 8px;
   margin-bottom: 10px;
-  color: #d27d2d;
+  color: #b56722;
   font-size: 40px;
 }
 
@@ -1108,7 +984,7 @@ body.auth-page .auth-card {
   display: block;
   text-align: center;
   padding: 8px;
-  background: #d27d2d;
+  background: #b56722;
   color: white;
   border-radius: 6px;
   text-decoration: none;
@@ -1122,7 +998,6 @@ body.auth-page .auth-card {
   color: white;
 }
 
-/* Ujumbe wa hali mbalimbali */
 .loading-text, .no-files-text {
   text-align: center;
   color: #64748b;
@@ -1135,4 +1010,59 @@ body.auth-page .auth-card {
   color: red;
   grid-column: 1 / -1;
   padding: 40px;
+}
+
+/* ==========================================================================
+11. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 768px) {
+  .grid-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .col-8, .col-4, .col-12 {
+    width: 100% !important;
+  }
+
+  .dashboard-content {
+    padding: 16px;
+  }
+
+  .top-nav {
+    padding: 14px 16px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+/* --- AUTHENTICATION CARD ANIMATION (VERY SMOOTH & TARATIBU) --- */
+body.auth-page .auth-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 32px 28px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  
+  /* Hapa ndipo iliporekebishwa: Muda umeongezwa kuwa sekunde 1.4 na curve ya cubic-bezier kuwa laini zaidi */
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideUpSmooth 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: 3.2s; /* Inasubiri Splash Screen imalize */
+}
+
+@keyframes slideUpSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

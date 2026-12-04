@@ -4,7 +4,6 @@
 
 // Base URL for your live Render Backend
 const API_BASE_URL = 'https://diary-smart-backend.onrender.com';
-
 // Global helper for alerts from outside DOMContentLoaded if needed
 function triggerAlert(type, title, message, redirectUrl = null) {
   const alertModal = document.getElementById('alertModal');
@@ -40,10 +39,21 @@ function triggerAlert(type, title, message, redirectUrl = null) {
   if (alertTitle) alertTitle.textContent = title;
   if (alertMessage) alertMessage.textContent = message;
   
+  // Onyesha alert
   alertModal.classList.add('active');
   alertModal.style.display = 'flex';
-}
 
+  // Hapa ndipo inapojificha yenyewe baada ya sekunde 2 (2000 milliseconds)
+  setTimeout(() => {
+    alertModal.classList.remove('active');
+    alertModal.style.display = 'none';
+    
+    // Kama kuna kurasa za kuhamia baada ya alert, itafanya hivyo moja kwa moja
+    if (redirectUrl) {
+      window.location.href = redirectUrl;
+    }
+  }, 2000);
+}
 // Global functions for Update & Delete (Diary)
 async function deleteDiary(id) {
   try {
@@ -566,14 +576,14 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                       <strong style="font-size: 1.1rem; color: #0f172a;">${task.title}</strong>
-                      <span style="font-size: 0.75rem; background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Mood: ${task.mood || 'Happy'}</span>
+                      <span style="font-size: 0.75rem; background: #fef3c7; color: #b56722; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Mood: ${task.mood || 'Happy'}</span>
                     </div>
                     <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 15px; word-break: break-word;">${task.details || task.content || ''}</p>
                     ${viewFileBtnHtml}
                   </div>
                   
                   <div style="display: flex; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-                    <button class="update-btn" style="flex: 1; padding: 8px; background: #f59e0b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
+                    <button class="update-btn" style="flex: 1; padding: 8px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
                     <button class="delete-btn" style="flex: 1; padding: 8px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Delete</button>
                   </div>
                 `;
@@ -778,7 +788,7 @@ window.addEventListener('load', () => {
                 </div>
               </div>
               <div style="display: flex; gap: 8px;">
-                <button class="update-goal-btn" style="padding: 6px 12px; background: #f59e0b; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+                <button class="update-goal-btn" style="padding: 6px 12px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
                 <button class="delete-goal-btn" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
               </div>
             `;
@@ -874,7 +884,7 @@ window.addEventListener('load', () => {
               const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(task.fileUrl);
               let previewHtml = isImage 
                 ? `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />`
-                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 10px; color: #0284c7; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 2rem;"></i> Document File</div>`;
+                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 10px; color: #b56722; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 2rem;"></i> Document File</div>`;
 
               card.innerHTML = `
                 <div>
@@ -882,7 +892,7 @@ window.addEventListener('load', () => {
                   <h4 style="margin: 0 0 6px 0; font-size: 1rem; color: #0f172a;">${task.title}</h4>
                   <p style="margin: 0 0 10px 0; font-size: 0.8rem; color: #64748b;">Date: ${task.date ? task.date.split('T')[0] : 'N/A'}</p>
                 </div>
-                <a href="${task.fileUrl}" target="_blank" style="display: block; text-align: center; padding: 8px; background: #0284c7; color: white; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+                <a href="${task.fileUrl}" target="_blank" style="display: block; text-align: center; padding: 8px; background: #b56722; color: white; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
                   Open File
                 </a>
               `;
@@ -891,14 +901,14 @@ window.addEventListener('load', () => {
 
             gridArea.appendChild(cardsGrid);
           } else {
-            gridArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 40px; width: 100%;">Hakuna mafaili yoyote yaliyowekwa kwenye diary zako bado.</p>';
+            gridArea.innerHTML = '<p style="text-align: center; color: #64748b; padding: 40px; width: 100%;">No files have been added to your diaries yet.</p>';
           }
         }
       } catch (err) {
         console.error('Error loading attachments:', err);
         const gridArea = document.getElementById('attachmentsGrid');
         if (gridArea) {
-          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Imeshindikana kupakia mafaili.</p>';
+          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Failed to upload the files.</p>';
         }
       }
     }

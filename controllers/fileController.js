@@ -36,16 +36,16 @@ const addDiaryEntry = async (req, res) => {
     // Angalia kama ni Update au Create mpya
     if (req.params.id) {
       const updated = await Diary.findByIdAndUpdate(req.params.id, diaryData, { new: true });
-      return res.status(200).json({ success: true, message: 'Imesasishwa mafanikio', data: updated });
+      return res.status(200).json({ success: true, message: 'Successfully updated', data: updated });
     }
 
     const newDiary = new Diary(diaryData);
     await newDiary.save();
 
-    res.status(201).json({ success: true, message: 'Imehifadhiwa mafanikio', data: newDiary });
+    res.status(201).json({ success: true, message: 'Successfully saved', data: newDiary });
   } catch (error) {
     console.error('File Upload Error:', error);
-    res.status(500).json({ success: false, message: 'Imeshindikana kupakia faili', error: error.message });
+    res.status(500).json({ success: false, message: 'Failed to upload the file', error: error.message });
   }
 };
 

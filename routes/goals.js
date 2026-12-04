@@ -51,7 +51,7 @@ router.put('/update/:id', verifyToken, async (req, res) => {
     );
     
     if (!updatedGoal) {
-      return res.status(404).json({ message: 'Goal haipatikani au huna ruhusa' });
+      return res.status(404).json({ message: 'Goal not found or you don’t have permission to access it' });
     }
 
     res.json(updatedGoal);
@@ -67,7 +67,7 @@ router.delete('/delete/:id', verifyToken, async (req, res) => {
     const deletedGoal = await Goal.findOneAndDelete({ _id: req.params.id, userId: userId });
 
     if (!deletedGoal) {
-      return res.status(404).json({ message: 'Goal haipatikani au huna ruhusa' });
+      return res.status(404).json({ message: 'Goal not found or you don’t have permission to access it' });
     }
 
     res.json({ message: 'Goal deleted successfully' });
