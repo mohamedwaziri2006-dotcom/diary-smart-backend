@@ -150,15 +150,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const data = await response.json();
 
-if (response.ok) {
-  localStorage.setItem('token', data.token);
-  const userId = data.user.id || data.user._id;
-  localStorage.setItem('userId', userId);
-  localStorage.setItem('username', data.user.username);
-  localStorage.setItem('email', data.user.email || email);
+        if (response.ok) {
+          localStorage.setItem('token', data.token);
+          const userId = data.user.id || data.user._id;
+          localStorage.setItem('userId', userId);
+          localStorage.setItem('username', data.user.username);
+          localStorage.setItem('email', data.user.email || email);
 
-  window.location.replace('diary.html');
-} else {
+          showAlert('success', 'Welcome Back!', 'Login successful.');
+
+          setTimeout(() => {
+            if (alertModal) {
+              alertModal.classList.remove('active');
+              alertModal.style.display = 'none';
+            }
+            window.location.replace('diary.html');
+          }, 2000);
+        } else {
           showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
           if (submitBtn) {
             submitBtn.disabled = false;
