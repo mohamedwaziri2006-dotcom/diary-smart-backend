@@ -39,16 +39,15 @@ function triggerAlert(type, title, message, redirectUrl = null) {
   if (alertTitle) alertTitle.textContent = title;
   if (alertMessage) alertMessage.textContent = message;
   
-  // Onyesha alert
+  // Onyesha alert kwenye skrini
   alertModal.classList.add('active');
   alertModal.style.display = 'flex';
 
-  // Hapa ndipo inapojificha yenyewe baada ya sekunde 2 (2000 milliseconds)
+  // Inajificha yenyewe baada ya sekunde 2 na kukupeleka kwenye diary.html
   setTimeout(() => {
     alertModal.classList.remove('active');
     alertModal.style.display = 'none';
     
-    // Kama kuna kurasa za kuhamia baada ya alert, itafanya hivyo moja kwa moja
     if (redirectUrl) {
       window.location.href = redirectUrl;
     }
