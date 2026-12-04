@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 2. LOGIN FORM HANDLING
   // ==========================================================================
-  const loginForm = document.getElementById('loginForm');
+const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -167,7 +167,13 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
 
-          showAlert('success', 'Welcome Back!', 'Login successful.', 'diary.html');
+          // Onyesha mafanikio na uelekeze mtumiaji kwenye diary.html baada ya sekunde 2
+          showAlert('success', 'Welcome Back!', 'Login successful.');
+          
+          setTimeout(() => {
+            window.location.href = 'diary.html';
+          }, 2000);
+
         } else {
           showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
           if (submitBtn) {
@@ -185,7 +191,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
   // ==========================================================================
   // 3. TERMS & CONDITIONS MODAL
   // ==========================================================================
