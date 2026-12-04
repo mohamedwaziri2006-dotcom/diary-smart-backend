@@ -191,6 +191,19 @@ const loginForm = document.getElementById('loginForm');
       }
     });
   }
+  if (response.ok) {
+  localStorage.setItem('token', data.token);
+  const userId = data.user.id || data.user._id;
+  localStorage.setItem('userId', userId);
+  localStorage.setItem('username', data.user.username);
+  localStorage.setItem('email', data.user.email || email);
+
+  showAlert('success', 'Welcome Back!', 'Login successful.');
+  
+  setTimeout(() => {
+    window.location.replace('diary.html');
+  }, 2000);
+}
   // ==========================================================================
   // 3. TERMS & CONDITIONS MODAL
   // ==========================================================================
