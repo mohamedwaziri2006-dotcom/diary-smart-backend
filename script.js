@@ -2,9 +2,8 @@
    DIARY SMART — FRONTEND LOGIC (CONNECTED TO RENDER BACKEND)
    ========================================================================== */
 
-// Base URL for your live Render Backend
 const API_BASE_URL = 'https://diary-smart-backend.onrender.com';
-// Global helper for alerts from outside DOMContentLoaded if needed
+
 function triggerAlert(type, title, message, redirectUrl = null) {
   const alertModal = document.getElementById('alertModal');
   const alertTitle = document.getElementById('alertTitle');
@@ -39,11 +38,9 @@ function triggerAlert(type, title, message, redirectUrl = null) {
   if (alertTitle) alertTitle.textContent = title;
   if (alertMessage) alertMessage.textContent = message;
   
-  // Onyesha alert kwenye skrini
   alertModal.classList.add('active');
   alertModal.style.display = 'flex';
 
-  // Inajificha yenyewe baada ya sekunde 2 na kukupeleka kwenye diary.html
   setTimeout(() => {
     alertModal.classList.remove('active');
     alertModal.style.display = 'none';
@@ -53,7 +50,7 @@ function triggerAlert(type, title, message, redirectUrl = null) {
     }
   }, 2000);
 }
-// Global functions for Update & Delete (Diary)
+
 async function deleteDiary(id) {
   try {
     const response = await fetch(`${API_BASE_URL}/api/diary/delete/${id}`, {
@@ -87,7 +84,6 @@ function editDiary(id, title, date, mood, details) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // Global variables for Alert Modal
   const alertModal = document.getElementById('alertModal');
   const alertBtn = document.getElementById('alertBtn');
 
@@ -105,9 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ==========================================================================
-  // 1. MOOD SELECTOR & CATEGORY PILLS
-  // ==========================================================================
   const moodBtns = document.querySelectorAll('.mood-btn');
   moodBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -124,10 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ==========================================================================
-  // 2. LOGIN FORM HANDLING
-  // ==========================================================================
-const loginForm = document.getElementById('loginForm');
+  const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -167,11 +157,10 @@ const loginForm = document.getElementById('loginForm');
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
 
-          // Onyesha mafanikio na uelekeze mtumiaji kwenye diary.html baada ya sekunde 2
           showAlert('success', 'Welcome Back!', 'Login successful.');
           
           setTimeout(() => {
-            window.location.href = 'diary.html';
+            window.location.replace('diary.html');
           }, 2000);
 
         } else {
@@ -191,22 +180,7 @@ const loginForm = document.getElementById('loginForm');
       }
     });
   }
-  if (response.ok) {
-  localStorage.setItem('token', data.token);
-  const userId = data.user.id || data.user._id;
-  localStorage.setItem('userId', userId);
-  localStorage.setItem('username', data.user.username);
-  localStorage.setItem('email', data.user.email || email);
 
-  showAlert('success', 'Welcome Back!', 'Login successful.');
-  
-  setTimeout(() => {
-    window.location.replace('diary.html');
-  }, 2000);
-}
-  // ==========================================================================
-  // 3. TERMS & CONDITIONS MODAL
-  // ==========================================================================
   const termsModal = document.getElementById('termsModal');
   const openTerms = document.getElementById('openTerms');
   const closeTerms = document.getElementById('closeTerms');
@@ -228,9 +202,6 @@ const loginForm = document.getElementById('loginForm');
     });
   }
 
-  // ==========================================================================
-  // 4. REGISTRATION FORM HANDLING
-  // ==========================================================================
   const registerForm = document.getElementById('registerForm');
   if (registerForm) {
     registerForm.addEventListener('submit', async function (e) {
@@ -293,9 +264,6 @@ const loginForm = document.getElementById('loginForm');
     });
   }
 
-  // ==========================================================================
-  // 5. SETTINGS PAGE LOGIC
-  // ==========================================================================
   if (window.location.pathname.includes('settings.html')) {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -384,9 +352,6 @@ const loginForm = document.getElementById('loginForm');
     }
   }
 
-  // ==========================================================================
-  // 6. DIARY FORM & API INTEGRATION (FOR MULTIPART FILE UPLOAD)
-  // ==========================================================================
   const diaryForm = document.getElementById('diaryForm');
   if (diaryForm && window.location.pathname.includes('diary.html')) {
     
@@ -507,9 +472,6 @@ const loginForm = document.getElementById('loginForm');
     });
   }
 
-  // ==========================================================================
-  // 7. FETCH & DISPLAY TASKS (FULL CONTAINER GRID LAYOUT)
-  // ==========================================================================
   const taskGrid = document.querySelector('.grid-dashboard') || document.querySelector('main') || document.body;
   if (window.location.pathname.includes('tasks.html')) {
     async function fetchTasks() {
@@ -630,20 +592,19 @@ const loginForm = document.getElementById('loginForm');
 
     fetchTasks();
   }
-window.addEventListener('load', () => {
-  const splashScreen = document.getElementById('splash-screen');
-  if (splashScreen) {
-    setTimeout(() => {
-      splashScreen.style.opacity = '0';
+
+  window.addEventListener('load', () => {
+    const splashScreen = document.getElementById('splash-screen');
+    if (splashScreen) {
       setTimeout(() => {
-        splashScreen.style.display = 'none';
-      }, 500); // Muda wa kufifia
-    }, 3200); // Inafunga rasmi baada ya sekunde 3.2
-  }
-});
-  // ==========================================================================
-  // 8. PROFILE MODAL & USER INFO HANDLING
-  // ==========================================================================
+        splashScreen.style.opacity = '0';
+        setTimeout(() => {
+          splashScreen.style.display = 'none';
+        }, 500);
+      }, 3200);
+    }
+  });
+
   const profileIcon = document.getElementById('profileIcon');
   const profileModal = document.getElementById('profileModal');
   const closeProfile = document.getElementById('closeProfile');
@@ -677,11 +638,7 @@ window.addEventListener('load', () => {
     });
   }
 
-  // ==========================================================================
-  // 9. GOALS TRACKER LOGIC
-  // ==========================================================================
   if (window.location.pathname.includes('goals.html')) {
-    
     const goalEntryForm = document.getElementById('goalEntryForm');
     const goalTitleInput = document.getElementById('goalTitleInput');
     const goalDateInput = document.getElementById('goalDateInput');
@@ -861,9 +818,6 @@ window.addEventListener('load', () => {
     fetchGoals();
   }
 
-  // ==========================================================================
-  // 10. FETCH & DISPLAY ALL ATTACHMENTS (FOR ATTACHMENTS.HTML)
-  // ==========================================================================
   if (window.location.pathname.includes('attachments.html')) {
     const token = localStorage.getItem('token');
 
@@ -933,9 +887,6 @@ window.addEventListener('load', () => {
     fetchAllAttachments();
   }
 
-  // ==========================================================================
-  // 11. SERVICE WORKER REGISTRATION (PWA OFFLINE SUPPORT)
-  // ==========================================================================
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js')
