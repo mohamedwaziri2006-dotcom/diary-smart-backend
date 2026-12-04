@@ -1,9 +1,9 @@
 /* ==========================================================================
    DIARY SMART — GLOBAL STYLESHEET
    Brand Colors:
-- Primary Background: #
-- Primary Brand Color: #
-- Secondary Color:     #
+   - Primary Background: #FFF6A1
+   - Primary Brand Color: #b56722
+   - Secondary Color:     #FDC086
    ========================================================================== */
 
 :root {
@@ -341,7 +341,6 @@ button, input, textarea, select {
   box-shadow: 0 0 0 3px rgba(212, 109, 37, 0.15);
 }
 
-/* iOS Safari Date Input Fix */
 input[type="date"].form-input,
 input[type="date"] {
   width: 100%;
@@ -353,7 +352,6 @@ input[type="date"] {
   font-size: 16px;
 }
 
-/* Terms Checkbox Group */
 .terms-group {
   display: flex;
   align-items: center;
@@ -517,7 +515,7 @@ input[type="date"] {
 }
 
 /* ==========================================================================
-8. AUTHENTICATION & LANDING PAGES (Likiwa na Smooth Slide-Up Animation)
+8. AUTHENTICATION & LANDING PAGES
    ========================================================================== */
 body.auth-page {
   min-height: 100vh;
@@ -546,17 +544,16 @@ body.auth-page .auth-card {
   border: 1px solid var(--border-color);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
   
-  /* Smooth Slide-Up Animation inayosubiri hadi Splash Screen iishe (3.2s) */
   opacity: 0;
-  transform: translateY(40px);
-  animation: slideUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform: translateY(50px);
+  animation: slideUpSmooth 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
   animation-delay: 3.2s;
 }
 
 @keyframes slideUpSmooth {
   0% {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(50px);
   }
   100% {
     opacity: 1;
@@ -1037,32 +1034,5 @@ body.auth-page .auth-card {
   .form-row {
     flex-direction: column;
     gap: 0;
-  }
-}
-/* --- AUTHENTICATION CARD ANIMATION (VERY SMOOTH & TARATIBU) --- */
-body.auth-page .auth-card {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 32px 28px;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  
-  /* Hapa ndipo iliporekebishwa: Muda umeongezwa kuwa sekunde 1.4 na curve ya cubic-bezier kuwa laini zaidi */
-  opacity: 0;
-  transform: translateY(50px);
-  animation: slideUpSmooth 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-  animation-delay: 3.2s; /* Inasubiri Splash Screen imalize */
-}
-
-@keyframes slideUpSmooth {
-  0% {
-    opacity: 0;
-    transform: translateY(50px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
