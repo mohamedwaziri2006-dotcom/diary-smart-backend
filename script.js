@@ -157,15 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
 
-          showAlert('success', 'Welcome Back!', 'Login successful.');
-
-          setTimeout(() => {
-            if (alertModal) {
-              alertModal.classList.remove('active');
-              alertModal.style.display = 'none';
-            }
-            window.location.replace('diary.html');
-          }, 2000);
+          // Tumia mfumo sahihi wa triggerAlert kuonyesha mafanikio na kuhamia diary.html moja kwa moja
+          showAlert('success', 'Welcome Back!', 'Login successful.', 'diary.html');
         } else {
           showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
           if (submitBtn) {
