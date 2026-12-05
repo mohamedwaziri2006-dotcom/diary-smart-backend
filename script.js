@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DIARY SMART — FRONTEND LOGIC (CONNECTED TO RENDER BACKEND)
+   DIARY SMART — FRONTEND LOGIC & TASK MANAGER
    ========================================================================== */
 
 const API_BASE_URL = 'https://diary-smart-backend.onrender.com';
@@ -11,7 +11,6 @@ function triggerAlert(type, title, message, redirectUrl = null) {
   const statusIcon = document.getElementById('statusIcon');
 
   if (!alertModal) {
-    console.warn("Alert modal element not found in HTML!");
     if (redirectUrl) window.location.href = redirectUrl;
     return;
   }
@@ -44,10 +43,7 @@ function triggerAlert(type, title, message, redirectUrl = null) {
   setTimeout(() => {
     alertModal.classList.remove('active');
     alertModal.style.display = 'none';
-    
-    if (redirectUrl) {
-      window.location.href = redirectUrl;
-    }
+    if (redirectUrl) window.location.href = redirectUrl;
   }, 2000);
 }
 
@@ -55,14 +51,12 @@ async function deleteDiary(id) {
   try {
     const response = await fetch(`${API_BASE_URL}/api/diary/delete/${id}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
-      }
+      headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') }
     });
 
     const data = await response.json();
     if (response.ok) {
-      triggerAlert('success', 'Deleted!', 'Diary entry has been successfully deleted!', 'tasks.html');
+      triggerAlert('success', 'Deleted!', 'Entry has been successfully deleted!', window.location.pathname);
     } else {
       triggerAlert('error', 'Failed', data.message || 'Failed to delete entry.');
     }
@@ -72,56 +66,51 @@ async function deleteDiary(id) {
   }
 }
 
-function editDiary(id, title, date, mood, details) {
+function editDiary(id, title, date, mood, details, priority = 'Medium', dueDate = '', progress = 0, isReminder = false, reminderType = 'None', reminderDate = '') {
   localStorage.setItem('editId', id);
   localStorage.setItem('editTitle', title);
   localStorage.setItem('editDate', date);
   localStorage.setItem('editMood', mood);
   localStorage.setItem('editDetails', details);
+  localStorage.setItem('editPriority', priority);
+  localStorage.setItem('editDueDate', dueDate);
+  localStorage.setItem('editProgress', progress);
+  localStorage.setItem('editIsReminder', isReminder);
+  localStorage.setItem('editReminderType', reminderType);
+  localStorage.setItem('editReminderDate', reminderDate);
 
   window.location.href = 'diary.html';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function checkSmartNotifications(tasks) {
+  if (!tasks || !Array.isArray(tasks)) return;
+  const todayStr = new Date().toISOString().split('T')[0];
 
-  const alertModal = document.getElementById('alertModal');
-  const alertBtn = document.getElementById('alertBtn');
-
-  function showAlert(type, title, message, redirectUrl = null) {
-    triggerAlert(type, title, message, redirectUrl);
-  }
-
-  if (alertBtn && alertModal) {
-    alertBtn.addEventListener('click', function () {
-      alertModal.classList.remove('active');
-      alertModal.style.display = 'none';
-      if (window.alertRedirectUrl) {
-        window.location.href = window.alertRedirectUrl;
+  tasks.forEach(task => {
+    if (task.isReminder && task.reminderDate) {
+      const remDateStr = task.reminderDate.split('T')[0];
+      if (remDateStr === todayStr) {
+        if (window.Notification && Notification.permission === "granted") {
+          new Notification(`Smart Reminder: ${task.reminderType}`, {
+            body: `Today: ${task.title}`,
+            icon: 'icon-192.png'
+          });
+        }
       }
-    });
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.Notification && Notification.permission !== "granted") {
+    Notification.requestPermission();
   }
 
-  const moodBtns = document.querySelectorAll('.mood-btn');
-  moodBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      moodBtns.forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-    });
-  });
-
-  const pillBtns = document.querySelectorAll('.pill-btn');
-  pillBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      pillBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    });
-  });
-
+  // Login Form Management
   const loginForm = document.getElementById('loginForm');
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
       const emailInput = document.getElementById('email');
       const passwordInput = document.getElementById('password');
       const submitBtn = loginForm.querySelector('button[type="submit"]') || loginForm.querySelector('.login-btn');
@@ -130,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const password = passwordInput ? passwordInput.value.trim() : '';
 
       if (!email || !password) {
-        showAlert('error', 'Login Failed!', 'Please fill in both email and password.');
+        triggerAlert('error', 'Login Failed!', 'Please fill in both email and password.');
         return;
       }
 
@@ -152,15 +141,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (response.ok) {
           localStorage.setItem('token', data.token);
-          const userId = data.user.id || data.user._id;
-          localStorage.setItem('userId', userId);
+          localStorage.setItem('userId', data.user.id || data.user._id);
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
-
-          // Imeondolewa kabisa popup ili ihamie moja kwa moja bila kukwama
           window.location.replace('diary.html');
         } else {
-          showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
+          triggerAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid credentials.');
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnText;
@@ -168,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (error) {
         console.error('Login Error:', error);
-        showAlert('error', 'Network Error!', 'Unable to connect to the server.');
+        triggerAlert('error', 'Network Error!', 'Unable to connect to server.');
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalBtnText;
@@ -177,200 +163,61 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const termsModal = document.getElementById('termsModal');
-  const openTerms = document.getElementById('openTerms');
-  const closeTerms = document.getElementById('closeTerms');
-  const agreeBtn = document.getElementById('agreeBtn');
-  const termsCheckbox = document.getElementById('terms');
+  // Diary Form Submission & Edit Management
+  const diaryForm = document.getElementById('diaryForm');
+  if (diaryForm && window.location.pathname.includes('diary.html')) {
+    const entryDateInput = document.getElementById('entryDate');
+    const fileInput = document.getElementById('diaryFile');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const todayStr = new Date().toISOString().split('T')[0];
 
-  if (openTerms && termsModal) {
-    openTerms.addEventListener('click', () => termsModal.classList.add('active'));
-  }
-
-  if (closeTerms && termsModal) {
-    closeTerms.addEventListener('click', () => termsModal.classList.remove('active'));
-  }
-
-  if (agreeBtn && termsModal) {
-    agreeBtn.addEventListener('click', () => {
-      if (termsCheckbox) termsCheckbox.checked = true;
-      termsModal.classList.remove('active');
-    });
-  }
-
-  const registerForm = document.getElementById('registerForm');
-  if (registerForm) {
-    registerForm.addEventListener('submit', async function (e) {
-      e.preventDefault();
-
-      const usernameInput = document.getElementById('username');
-      const emailInput = document.getElementById('email');
-      const passwordInput = document.getElementById('password');
-      const confirmPasswordInput = document.getElementById('confirmPassword');
-      const regSubmitBtn = registerForm.querySelector('button[type="submit"]');
-
-      const username = usernameInput ? usernameInput.value.trim() : '';
-      const email = emailInput ? emailInput.value.trim() : '';
-      const password = passwordInput ? passwordInput.value : '';
-      const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
-
-      if (!username || !email || !password) {
-        showAlert('error', 'Registration Failed!', 'Please fill in all required fields.');
-        return;
-      }
-
-      if (password !== confirmPassword) {
-        showAlert('error', 'Registration Failed!', 'Passwords do not match.');
-        return;
-      }
-
-      let originalRegBtnText = 'Register';
-      if (regSubmitBtn) {
-        originalRegBtnText = regSubmitBtn.innerHTML;
-        regSubmitBtn.disabled = true;
-        regSubmitBtn.innerHTML = 'Creating account...';
-      }
-
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, email, password })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          showAlert('success', 'Registration Complete!', data.msg || data.message || 'Account created successfully!', 'index.html');
+    if (fileInput && fileNameDisplay) {
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files[0]) {
+          fileNameDisplay.textContent = fileInput.files[0].name;
         } else {
-          showAlert('error', 'Registration Failed!', data.msg || data.message || 'Error creating account.');
-          if (regSubmitBtn) {
-            regSubmitBtn.disabled = false;
-            regSubmitBtn.innerHTML = originalRegBtnText;
-          }
-        }
-      } catch (error) {
-        console.error('Registration Error:', error);
-        showAlert('error', 'Network Error!', 'Unable to connect to the server.');
-        if (regSubmitBtn) {
-          regSubmitBtn.disabled = false;
-          regSubmitBtn.innerHTML = originalRegBtnText;
-        }
-      }
-    });
-  }
-
-  if (window.location.pathname.includes('settings.html')) {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'index.html';
-      return;
-    }
-
-    const nameInput = document.getElementById('name') || document.getElementById('username');
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const confirmPasswordInput = document.getElementById('confirmPassword') || document.getElementById('confirm-password');
-    const saveChangesBtn = document.querySelector('button[type="submit"]') || document.querySelector('.save-btn') || document.getElementById('saveChangesBtn');
-
-    async function fetchUserProfile() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
-          method: 'GET',
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
-        });
-        const userData = await response.json();
-        if (response.ok) {
-          if (nameInput) nameInput.value = userData.username || '';
-          if (emailInput) emailInput.value = userData.email || '';
-        }
-      } catch (err) {
-        console.error('Error fetching profile:', err);
-      }
-    }
-
-    fetchUserProfile();
-
-    if (saveChangesBtn) {
-      saveChangesBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-
-        const username = nameInput ? nameInput.value.trim() : '';
-        const email = emailInput ? emailInput.value.trim() : '';
-        const password = passwordInput ? passwordInput.value : '';
-        const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
-
-        if (password && password !== confirmPassword) {
-          showAlert('error', 'Validation Error', 'New passwords do not match.');
-          return;
-        }
-
-        let originalSaveBtnText = saveChangesBtn.innerHTML;
-        saveChangesBtn.disabled = true;
-        saveChangesBtn.innerHTML = password ? 'Updating...' : 'Saving...';
-
-        try {
-          const response = await fetch(`${API_BASE_URL}/api/auth/update-profile`, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + token
-            },
-            body: JSON.stringify({ username, email, password })
-          });
-
-          const data = await response.json();
-          if (response.ok) {
-            if (username) localStorage.setItem('username', username);
-            if (email) localStorage.setItem('email', email);
-            
-            if (password) {
-              showAlert('success', 'Updated!', 'Password successfully updated!');
-            } else {
-              showAlert('success', 'Updated!', data.message || 'Profile updated successfully!');
-            }
-
-            if (passwordInput) passwordInput.value = '';
-            if (confirmPasswordInput) confirmPasswordInput.value = '';
-          } else {
-            showAlert('error', 'Update Failed', data.message || 'Failed to update profile.');
-          }
-        } catch (err) {
-          console.error('Profile Update Error:', err);
-          showAlert('error', 'Error', 'Network connection error.');
-        } finally {
-          saveChangesBtn.disabled = false;
-          saveChangesBtn.innerHTML = originalSaveBtnText;
+          fileNameDisplay.textContent = '';
         }
       });
     }
-  }
-
-  const diaryForm = document.getElementById('diaryForm');
-  if (diaryForm && window.location.pathname.includes('diary.html')) {
-    
-    const entryDateInput = document.getElementById('entryDate');
-    const todayStr = new Date().toISOString().split('T')[0];
 
     const editId = localStorage.getItem('editId');
     if (editId) {
       const titleField = document.getElementById('entryTitle');
       const moodField = document.getElementById('entryMood');
       const detailsField = document.getElementById('entryDetails');
+      const priorityField = document.getElementById('entryPriority');
+      const dueDateField = document.getElementById('entryDueDate');
+      const progressField = document.getElementById('entryProgress');
+      const progressVal = document.getElementById('progressVal');
+      const isReminderField = document.getElementById('isReminder');
+      const reminderTypeField = document.getElementById('reminderType');
+      const reminderDateField = document.getElementById('reminderDate');
+      const reminderBox = document.getElementById('reminderSettingsBox');
 
       if (titleField) titleField.value = localStorage.getItem('editTitle') || '';
       if (entryDateInput) entryDateInput.value = localStorage.getItem('editDate') ? localStorage.getItem('editDate').split('T')[0] : todayStr;
       if (moodField) moodField.value = localStorage.getItem('editMood') || 'Happy';
       if (detailsField) detailsField.value = localStorage.getItem('editDetails') || '';
+      if (priorityField) priorityField.value = localStorage.getItem('editPriority') || 'Medium';
+      if (dueDateField) dueDateField.value = localStorage.getItem('editDueDate') ? localStorage.getItem('editDueDate').split('T')[0] : '';
+      
+      const savedProgress = localStorage.getItem('editProgress') || 0;
+      if (progressField) progressField.value = savedProgress;
+      if (progressVal) progressVal.textContent = savedProgress;
+
+      const isRem = localStorage.getItem('editIsReminder') === 'true';
+      if (isReminderField) {
+        isReminderField.checked = isRem;
+        if (reminderBox) reminderBox.style.display = isRem ? 'flex' : 'none';
+      }
+      if (reminderTypeField) reminderTypeField.value = localStorage.getItem('editReminderType') || 'General';
+      if (reminderDateField) reminderDateField.value = localStorage.getItem('editReminderDate') ? localStorage.getItem('editReminderDate').split('T')[0] : '';
 
       const submitBtn = diaryForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.textContent = 'Update Diary';
+      if (submitBtn) submitBtn.textContent = 'Update Entry';
     } else {
-      if (entryDateInput) {
-        entryDateInput.value = todayStr;
-      }
+      if (entryDateInput) entryDateInput.value = todayStr;
     }
 
     diaryForm.addEventListener('submit', async (e) => {
@@ -380,32 +227,43 @@ document.addEventListener('DOMContentLoaded', () => {
       const dateInput = document.getElementById('entryDate');
       const moodInput = document.getElementById('entryMood');
       const contentInput = document.getElementById('entryDetails');
-      const fileInput = document.getElementById('diaryFile');
+      const priorityInput = document.getElementById('entryPriority');
+      const dueDateInput = document.getElementById('entryDueDate');
+      const progressInput = document.getElementById('entryProgress');
+      const isReminderInput = document.getElementById('isReminder');
+      const reminderTypeInput = document.getElementById('reminderType');
+      const reminderDateInput = document.getElementById('reminderDate');
       const diarySubmitBtn = diaryForm.querySelector('button[type="submit"]');
 
       const title = titleInput ? titleInput.value.trim() : '';
       const date = dateInput ? dateInput.value : todayStr;
       const mood = moodInput ? moodInput.value : 'Happy';
       const details = contentInput ? contentInput.value.trim() : '';
-      const userId = localStorage.getItem('userId');
+      const priority = priorityInput ? priorityInput.value : 'Medium';
+      const dueDate = dueDateInput ? dueDateInput.value : '';
+      const progress = progressInput ? progressInput.value : 0;
+      
+      const isReminder = isReminderInput ? isReminderInput.checked : false;
+      const reminderType = reminderTypeInput ? reminderTypeInput.value : 'General';
+      const reminderDate = reminderDateInput ? reminderDateInput.value : '';
 
-      if (!userId) {
-        showAlert('error', 'Session Expired!', 'Please login to save your entries.', 'index.html');
+      const userId = localStorage.getItem('userId');
+      const token = localStorage.getItem('token');
+
+      if (!token) {
+        triggerAlert('error', 'Session Expired!', 'Please login to save entries.', 'index.html');
         return;
       }
 
       if (!title || !details) {
-        showAlert('error', 'Validation Error', 'Please fill in both title and memory details.');
+        triggerAlert('error', 'Validation Error', 'Please fill in both title and memory details.');
         return;
       }
 
-      let originalDiaryBtnText = editId ? 'Update Diary' : 'Keep a Diary';
+      let originalDiaryBtnText = editId ? 'Update Entry' : 'Keep a Diary';
       if (diarySubmitBtn) {
-        if (diarySubmitBtn.textContent.trim() !== '') {
-          originalDiaryBtnText = diarySubmitBtn.textContent;
-        }
         diarySubmitBtn.disabled = true;
-        diarySubmitBtn.innerHTML = 'Saving entry & file...';
+        diarySubmitBtn.innerHTML = 'Saving...';
       }
 
       try {
@@ -414,12 +272,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const method = currentEditId ? 'PUT' : 'POST';
 
         const formData = new FormData();
-        formData.append('userId', userId);
+        if (userId) formData.append('userId', userId);
         formData.append('title', title);
         formData.append('date', date);
         formData.append('mood', mood);
         formData.append('details', details);
         formData.append('content', details);
+        formData.append('priority', priority);
+        formData.append('dueDate', dueDate);
+        formData.append('progress', progress);
+        formData.append('isReminder', isReminder);
+        formData.append('reminderType', reminderType);
+        formData.append('reminderDate', reminderDate);
 
         if (fileInput && fileInput.files[0]) {
           formData.append('file', fileInput.files[0]);
@@ -428,203 +292,67 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch(url, {
           method: method,
           headers: {
-            'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+            'Authorization': 'Bearer ' + token
           },
           body: formData
         });
 
+        const responseText = await response.text();
         let data = {};
         try {
-          data = await response.json();
+          data = JSON.parse(responseText);
         } catch (jsonErr) {
-          console.error('Non-JSON response received:', jsonErr);
+          console.error('Non-JSON response:', jsonErr);
         }
 
-        if (response.ok && (data.success !== false)) {
+        if (response.ok) {
           localStorage.removeItem('editId');
           localStorage.removeItem('editTitle');
           localStorage.removeItem('editDate');
           localStorage.removeItem('editMood');
           localStorage.removeItem('editDetails');
+          localStorage.removeItem('editPriority');
+          localStorage.removeItem('editDueDate');
+          localStorage.removeItem('editProgress');
+          localStorage.removeItem('editIsReminder');
+          localStorage.removeItem('editReminderType');
+          localStorage.removeItem('editReminderDate');
 
-          showAlert('success', 'Saved!', 'Your diary entry and file have been successfully saved!', 'tasks.html');
+          triggerAlert('success', 'Saved!', 'Your diary has been saved successfully!', 'tasks.html');
         } else {
           if (diarySubmitBtn) {
             diarySubmitBtn.disabled = false;
             diarySubmitBtn.innerHTML = originalDiaryBtnText;
           }
-          showAlert('error', 'Error!', data.message || data.error || 'Failed to save entry.');
+          triggerAlert('error', 'Error!', data.message || data.msg || 'Failed to save entry.');
         }
       } catch (error) {
-        console.error('Diary Save/Update Error:', error);
-        
+        console.error('Save Error:', error);
         if (diarySubmitBtn) {
           diarySubmitBtn.disabled = false;
           diarySubmitBtn.innerHTML = originalDiaryBtnText;
         }
-        
-        showAlert('error', 'Network Error!', 'Failed to connect to backend database.');
+        triggerAlert('error', 'Network Error!', 'Failed to connect to server.');
       }
     });
   }
 
-  const taskGrid = document.querySelector('.grid-dashboard') || document.querySelector('main') || document.body;
-  if (window.location.pathname.includes('tasks.html')) {
-    async function fetchTasks() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
-          method: 'GET',
-          headers: {
-            'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
-          }
-        });
-
-        const tasks = await response.json();
-
-        if (response.ok && Array.isArray(tasks)) {
-          let containerArea = document.getElementById('dynamicTasksContainer');
-          if (!containerArea) {
-            containerArea = document.createElement('div');
-            containerArea.id = 'dynamicTasksContainer';
-            containerArea.style.cssText = 'max-width: 1100px; margin: 20px auto; padding: 0 20px;';
-            
-            if (taskGrid && taskGrid !== document.body) {
-              taskGrid.innerHTML = '';
-              taskGrid.appendChild(containerArea);
-            } else {
-              document.body.appendChild(containerArea);
-            }
-          }
-
-          containerArea.innerHTML = '';
-
-          if (tasks.length > 0) {
-            tasks.sort((a, b) => {
-              const dateDiff = new Date(b.date) - new Date(a.date);
-              if (dateDiff !== 0) return dateDiff;
-              return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-            });
-
-            const groupsMap = new Map();
-            tasks.forEach(task => {
-              const taskDate = task.date ? task.date.split('T')[0] : 'No Date';
-              if (!groupsMap.has(taskDate)) {
-                groupsMap.set(taskDate, []);
-              }
-              groupsMap.get(taskDate).push(task);
-            });
-
-            groupsMap.forEach((dateTasks, dateStr) => {
-              const dateSection = document.createElement('div');
-              dateSection.style.marginBottom = '30px';
-
-              const dateHeader = document.createElement('div');
-              dateHeader.style.cssText = 'font-weight: bold; font-size: 1rem; margin-bottom: 15px; color: #1e293b; background: #f1f5f9; padding: 10px 15px; border-radius: 8px;';
-              
-              let displayDateText = dateStr;
-              const todayStr = new Date().toISOString().split('T')[0];
-              if (dateStr === todayStr) {
-                displayDateText = `Today - ${dateStr}`;
-              }
-
-              dateHeader.textContent = `📅 ${displayDateText}`;
-              dateSection.appendChild(dateHeader);
-
-              const cardsGrid = document.createElement('div');
-              cardsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;';
-
-              dateTasks.forEach(task => {
-                const taskCard = document.createElement('div');
-                taskCard.className = 'card';
-                taskCard.style.cssText = 'background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
-
-                let viewFileBtnHtml = '';
-                if (task.fileUrl) {
-                  viewFileBtnHtml = `
-                    <a href="${task.fileUrl}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 12px; background: #e0f2fe; color: #0284c7; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; width: fit-content;">
-                      <i class="fa-solid fa-paperclip"></i> View Attachment
-                    </a>
-                  `;
-                }
-
-                taskCard.innerHTML = `
-                  <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                      <strong style="font-size: 1.1rem; color: #0f172a;">${task.title}</strong>
-                      <span style="font-size: 0.75rem; background: #fef3c7; color: #b56722; padding: 4px 8px; border-radius: 6px; font-weight: 600;">Mood: ${task.mood || 'Happy'}</span>
-                    </div>
-                    <p style="font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 15px; word-break: break-word;">${task.details || task.content || ''}</p>
-                    ${viewFileBtnHtml}
-                  </div>
-                  
-                  <div style="display: flex; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-                    <button class="update-btn" style="flex: 1; padding: 8px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
-                    <button class="delete-btn" style="flex: 1; padding: 8px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Delete</button>
-                  </div>
-                `;
-
-                taskCard.querySelector('.update-btn').addEventListener('click', () => {
-                  editDiary(task._id, task.title, task.date, task.mood, task.details || task.content || '');
-                });
-
-                taskCard.querySelector('.delete-btn').addEventListener('click', () => {
-                  deleteDiary(task._id);
-                });
-
-                cardsGrid.appendChild(taskCard);
-              });
-
-              dateSection.appendChild(cardsGrid);
-              containerArea.appendChild(dateSection);
-            });
-          } else {
-            containerArea.innerHTML = '<p style="text-align:center; color:#64748b; padding: 40px;">No diary entries found. Create one!</p>';
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching tasks:', error);
-      }
-    }
-
-    fetchTasks();
-  }
-
-  window.addEventListener('load', () => {
-    const splashScreen = document.getElementById('splash-screen');
-    if (splashScreen) {
-      setTimeout(() => {
-        splashScreen.style.opacity = '0';
-        setTimeout(() => {
-          splashScreen.style.display = 'none';
-        }, 500);
-      }, 3200);
-    }
-  });
-
+  // Profile & Logout Management
   const profileIcon = document.getElementById('profileIcon');
   const profileModal = document.getElementById('profileModal');
   const closeProfile = document.getElementById('closeProfile');
   const logoutBtn = document.getElementById('logoutBtn');
-  
-  const profileUsername = document.getElementById('profileUsername');
-  const profileEmail = document.getElementById('profileEmail');
 
   if (profileIcon && profileModal) {
     profileIcon.addEventListener('click', () => {
-      const storedUsername = localStorage.getItem('username') || 'Guest User';
-      const storedEmail = localStorage.getItem('email') || 'No email saved';
-
-      if (profileUsername) profileUsername.textContent = storedUsername;
-      if (profileEmail) profileEmail.textContent = storedEmail;
-
+      document.getElementById('profileUsername').textContent = localStorage.getItem('username') || 'User';
+      document.getElementById('profileEmail').textContent = localStorage.getItem('email') || '';
       profileModal.classList.add('active');
     });
   }
 
   if (closeProfile && profileModal) {
-    closeProfile.addEventListener('click', () => {
-      profileModal.classList.remove('active');
-    });
+    closeProfile.addEventListener('click', () => profileModal.classList.remove('active'));
   }
 
   if (logoutBtn) {
@@ -634,201 +362,287 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (window.location.pathname.includes('goals.html')) {
-    const goalEntryForm = document.getElementById('goalEntryForm');
-    const goalTitleInput = document.getElementById('goalTitleInput');
-    const goalDateInput = document.getElementById('goalDateInput');
-    const goalDetailsInput = document.getElementById('goalDetailsInput');
-    const editGoalIdField = document.getElementById('editGoalId');
-    const goalSubmitBtn = document.getElementById('goalSubmitBtn');
-    const goalCancelEditBtn = document.getElementById('goalCancelEditBtn');
-    const goalFormHeading = document.getElementById('goalFormHeading');
-    const targetArea = document.getElementById('goalsListArea');
-
-    const todayFormatted = new Date().toISOString().split('T')[0];
-    if (goalDateInput && !goalDateInput.value) {
-      goalDateInput.value = todayFormatted;
+  window.addEventListener('load', () => {
+    const splashScreen = document.getElementById('splash-screen');
+    if (splashScreen) {
+      setTimeout(() => {
+        splashScreen.style.opacity = '0';
+        setTimeout(() => splashScreen.style.display = 'none', 500);
+      }, 3200);
     }
+  });
+});
 
-    if (goalEntryForm) {
-      goalEntryForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
+/* ==========================================================================
+   TASKS VIEW & GRID RENDERING LOGIC (DAILY, WEEKLY, MONTHLY)
+   ========================================================================== */
 
-        const title = goalTitleInput.value.trim();
-        const date = goalDateInput.value;
-        const details = goalDetailsInput.value.trim();
-        const editId = editGoalIdField.value;
-        const userId = localStorage.getItem('userId');
+if (window.location.pathname.includes('tasks.html')) {
+  let cachedTasks = [];
+  let currentTaskView = 'daily';
+  let selectedTaskDate = new Date();
 
-        if (!userId) {
-          showAlert('error', 'Session Expired!', 'Please login to save goals.', 'index.html');
-          return;
-        }
+  const containerArea = document.getElementById('dynamicTasksContainer');
+  const dateDisplay = document.getElementById('currentDateDisplay');
+  const dailyBtn = document.getElementById('dailyViewBtn');
+  const weeklyBtn = document.getElementById('weeklyViewBtn');
+  const monthlyBtn = document.getElementById('monthlyViewBtn');
+  const prevBtn = document.getElementById('prevDateBtn');
+  const nextBtn = document.getElementById('nextDateBtn');
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
 
-        if (!title) {
-          showAlert('error', 'Validation Error', 'Please enter a goal title.');
-          return;
-        }
+  function setActiveTaskViewButton(activeBtn) {
+    [dailyBtn, weeklyBtn, monthlyBtn].forEach(btn => {
+      if(btn) {
+        btn.style.background = '#f1f5f9';
+        btn.style.color = '#475569';
+      }
+    });
+    if(activeBtn) {
+      activeBtn.style.background = '#b56722';
+      activeBtn.style.color = '#ffffff';
+    }
+  }
 
-        let originalBtnText = goalSubmitBtn.textContent;
-        goalSubmitBtn.disabled = true;
-        goalSubmitBtn.textContent = 'Saving...';
-
-        try {
-          const url = editId ? `${API_BASE_URL}/api/goals/update/${editId}` : `${API_BASE_URL}/api/goals/add`;
-          const method = editId ? 'PUT' : 'POST';
-
-          const response = await fetch(url, {
-            method: method,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
-            },
-            body: JSON.stringify({ userId, title, date, details })
-          });
-
-          if (response.ok) {
-            goalEntryForm.reset();
-            editGoalIdField.value = '';
-            goalSubmitBtn.textContent = 'Save Goal';
-            goalFormHeading.textContent = 'Set New Goal.';
-            if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'none';
-            goalDateInput.value = new Date().toISOString().split('T')[0];
-
-            fetchGoals();
-          } else {
-            const errData = await response.json();
-            showAlert('error', 'Failed', errData.message || 'Failed to save goal.');
-          }
-        } catch (error) {
-          console.error('Goal Save Error:', error);
-          showAlert('error', 'Error', 'Network connection error.');
-        } finally {
-          goalSubmitBtn.disabled = false;
-          goalSubmitBtn.textContent = originalBtnText;
-        }
+  async function fetchAndRenderTasks() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') }
       });
+      const data = await response.json();
+      if (response.ok && Array.isArray(data)) {
+        cachedTasks = data;
+        checkSmartNotifications(cachedTasks);
+        renderTaskView();
+      }
+    } catch (err) {
+      console.error('Error fetching tasks:', err);
     }
+  }
 
-    if (goalCancelEditBtn) {
-      goalCancelEditBtn.addEventListener('click', () => {
-        goalEntryForm.reset();
-        editGoalIdField.value = '';
-        goalSubmitBtn.textContent = 'Save Goal';
-        goalFormHeading.textContent = 'Set New Goal.';
-        goalCancelEditBtn.style.display = 'none';
-        goalDateInput.value = new Date().toISOString().split('T')[0];
-      });
-    }
+  function renderTaskView() {
+    if (currentTaskView === 'daily') renderDailyTasks();
+    else if (currentTaskView === 'weekly') renderWeeklyTasks();
+    else if (currentTaskView === 'monthly') renderMonthlyTasks();
+  }
 
-    async function fetchGoals() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/goals/my-goals`, {
-          method: 'GET',
-          headers: {
-            'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
-          }
-        });
-
-        const goals = await response.json();
-
-        if (response.ok && Array.isArray(goals)) {
-          if (!targetArea) return;
-          targetArea.innerHTML = '';
-
-          if (goals.length === 0) {
-            targetArea.innerHTML = '<p style="color:#64748b; text-align:center; padding: 20px;">No goals found. Set one above!</p>';
-            return;
-          }
-
-          goals.sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
-
-          goals.forEach(goal => {
-            const goalCard = document.createElement('div');
-            goalCard.className = 'card';
-            goalCard.style.cssText = `margin-bottom: 12px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: flex-start; ${goal.completed ? 'opacity: 0.6; background: #f8fafc;' : ''}`;
-
-            goalCard.innerHTML = `
-              <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1;">
-                <input type="checkbox" class="complete-checkbox" ${goal.completed ? 'checked' : ''} style="width: 20px; height: 20px; cursor: pointer; margin-top: 3px;">
-                <div style="flex: 1;">
-                  <h4 style="margin: 0 0 4px 0; font-size: 1rem; ${goal.completed ? 'text-decoration: line-through; color: #888;' : 'color: #1e293b;'}">${goal.title || goal.goalText}</h4>
-                  ${goal.details ? `<p style="margin: 0 0 6px 0; font-size: 0.85rem; color: #475569; word-break: break-word;">${goal.details}</p>` : ''}
-                  <span style="font-size: 0.75rem; color: #64748b;">Target: ${goal.date ? goal.date.split('T')[0] : 'Today'}</span>
-                </div>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <button class="update-goal-btn" style="padding: 6px 12px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
-                <button class="delete-goal-btn" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
-              </div>
-            `;
-
-            const checkbox = goalCard.querySelector('.complete-checkbox');
-            checkbox.addEventListener('change', async () => {
-              try {
-                await fetch(`${API_BASE_URL}/api/goals/update/${goal._id}`, {
-                  method: 'PUT',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
-                  },
-                  body: JSON.stringify({ completed: checkbox.checked })
-                });
-                fetchGoals();
-              } catch (err) {
-                console.error('Error updating status:', err);
-              }
-            });
-
-            goalCard.querySelector('.delete-goal-btn').addEventListener('click', async () => {
-              try {
-                const res = await fetch(`${API_BASE_URL}/api/goals/delete/${goal._id}`, {
-                  method: 'DELETE',
-                  headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') }
-                });
-                if (res.ok) fetchGoals();
-              } catch (err) {
-                console.error('Delete Goal Error:', err);
-              }
-            });
-
-            goalCard.querySelector('.update-goal-btn').addEventListener('click', () => {
-              goalTitleInput.value = goal.title || goal.goalText || '';
-              goalDateInput.value = goal.date ? goal.date.split('T')[0] : todayFormatted;
-              goalDetailsInput.value = goal.details || '';
-              editGoalIdField.value = goal._id;
-              goalSubmitBtn.textContent = 'Update Goal';
-              goalFormHeading.textContent = 'Edit Goal.';
-              if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'inline-block';
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-
-            targetArea.appendChild(goalCard);
-          });
-        }
-      } catch (err) {
-        console.error('Error fetching goals:', err);
+  function renderCardHtml(task) {
+    let filePreviewHtml = '';
+    if (task.fileUrl) {
+      const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(task.fileUrl);
+      if (isImage) {
+        filePreviewHtml = `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;" />`;
+      } else {
+        filePreviewHtml = `
+          <div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 12px; color: #b56722; font-weight: 600; gap: 8px;">
+            <i class="fa-solid fa-file-pdf" style="font-size: 1.8rem;"></i> Document File
+          </div>`;
       }
     }
 
-    fetchGoals();
+    let reminderBadge = '';
+    if (task.isReminder && task.reminderType) {
+      let badgeBg = '#fef3c7; color: #b56722;';
+      if (task.reminderType === 'Birthday') badgeBg = '#fce7f3; color: #db2777;';
+      if (task.reminderType === 'Meeting') badgeBg = '#e0e7ff; color: #4f46e5;';
+      if (task.reminderType === 'Assignment') badgeBg = '#ccfbf1; color: #0d9488;';
+
+      reminderBadge = `
+        <span style="font-size: 0.7rem; background: ${badgeBg} padding: 3px 6px; border-radius: 6px; font-weight: 700;">
+          🔔 ${task.reminderType}
+        </span>
+      `;
+    }
+
+    const priority = task.priority || 'Medium';
+    let priorityStyle = 'background: #fef3c7; color: #b56722;';
+    if (priority === 'High') priorityStyle = 'background: #fee2e2; color: #dc2626;';
+    if (priority === 'Low') priorityStyle = 'background: #dcfce7; color: #16a34a;';
+
+    const progress = Number(task.progress) || 0;
+    const dueDateStr = task.dueDate ? task.dueDate.split('T')[0] : 'None';
+
+    return `
+      <div class="card" style="background: #fff; padding: 18px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          ${filePreviewHtml}
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 8px;">
+            <strong style="font-size: 1.05rem; color: #0f172a; word-break: break-word;">${task.title}</strong>
+            <span style="font-size: 0.7rem; ${priorityStyle} padding: 3px 6px; border-radius: 6px; font-weight: 700; white-space: nowrap;">${priority}</span>
+          </div>
+          
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.4; margin-bottom: 12px; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">${task.details || task.content || ''}</p>
+          
+          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between;">
+            <span>📅 ${task.date ? task.date.split('T')[0] : 'N/A'}</span>
+            <span>⏳ Due: ${dueDateStr}</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #64748b; margin-bottom: 4px;">
+            <span>Progress</span>
+            <strong>${progress}%</strong>
+          </div>
+
+          <div style="width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 12px;">
+            <div style="width: ${progress}%; height: 100%; background: ${progress === 100 ? '#16a34a' : '#b56722'}; border-radius: 999px;"></div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            ${reminderBadge}
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
+          <button onclick="editDiary('${task._id}', '${task.title}', '${task.date}', '${task.mood}', '${(task.details || task.content || '').replace(/'/g, "\\'")}', '${task.priority}', '${task.dueDate}', ${task.progress}, ${task.isReminder}, '${task.reminderType}', '${task.reminderDate}')" style="flex: 1; padding: 6px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
+          <button onclick="deleteDiary('${task._id}')" style="flex: 1; padding: 6px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Delete</button>
+        </div>
+      </div>
+    `;
   }
 
-  if (window.location.pathname.includes('attachments.html')) {
-    const token = localStorage.getItem('token');
+  function renderFilteredTasks(tasksToRender) {
+    if (!containerArea) return;
+    if (tasksToRender.length > 0) {
+      const cardsGrid = document.createElement('div');
+      cardsGrid.className = 'tasks-cards-grid';
+      cardsGrid.innerHTML = tasksToRender.map(renderCardHtml).join('');
+      containerArea.innerHTML = '';
+      containerArea.appendChild(cardsGrid);
+    } else {
+      containerArea.innerHTML = '<p style="text-align:center; color:#64748b; padding: 40px;">No tasks found.</p>';
+    }
+  }
 
-    if (!token) {
-      window.location.href = 'index.html';
+  function renderDailyTasks() {
+    const dateStr = selectedTaskDate.toISOString().split('T')[0];
+    if(dateDisplay) dateDisplay.textContent = selectedTaskDate.toDateString();
+    const dayTasks = cachedTasks.filter(t => t.date && t.date.split('T')[0] === dateStr);
+    renderFilteredTasks(dayTasks);
+  }
+
+  function renderWeeklyTasks() {
+    const startOfWeek = new Date(selectedTaskDate);
+    startOfWeek.setDate(selectedTaskDate.getDate() - selectedTaskDate.getDay());
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+    if(dateDisplay) dateDisplay.textContent = `${startOfWeek.toDateString()} - ${endOfWeek.toDateString()}`;
+
+    let weekHtml = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(startOfWeek);
+      d.setDate(startOfWeek.getDate() + i);
+      const dStr = d.toISOString().split('T')[0];
+      const dayTasks = cachedTasks.filter(t => t.date && t.date.split('T')[0] === dStr);
+
+      weekHtml += `
+        <div style="background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+          <h4 style="margin: 0 0 12px 0; font-size: 0.95rem; color: #b56722; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">${d.toLocaleDateString('en-US', { weekday: 'long', month: 'numeric', day: 'numeric' })}</h4>
+          ${dayTasks.length > 0 ? `<div class="tasks-cards-grid">${dayTasks.map(renderCardHtml).join('')}</div>` : '<p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 0;">No tasks for this day.</p>'}
+        </div>
+      `;
+    }
+    if(containerArea) containerArea.innerHTML = weekHtml;
+  }
+
+  function renderMonthlyTasks() {
+    const year = selectedTaskDate.getFullYear();
+    const month = selectedTaskDate.getMonth();
+    if(dateDisplay) dateDisplay.textContent = selectedTaskDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    const monthTasks = cachedTasks.filter(t => {
+      if (!t.date) return false;
+      const tDate = new Date(t.date);
+      return tDate.getFullYear() === year && tDate.getMonth() === month;
+    });
+
+    renderFilteredTasks(monthTasks);
+  }
+
+  async function performSearch() {
+    const query = searchInput ? searchInput.value.trim() : '';
+    if (!query) {
+      renderTaskView();
       return;
     }
 
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/diary/search?q=${encodeURIComponent(query)}`, {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') }
+      });
+
+      if (response.ok) {
+        const results = await response.json();
+        if (Array.isArray(results)) {
+          renderFilteredTasks(results);
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('Search fallback to local filter:', err);
+    }
+
+    const qLower = query.toLowerCase();
+    const filtered = cachedTasks.filter(t => 
+      (t.title && t.title.toLowerCase().includes(qLower)) ||
+      (t.details && t.details.toLowerCase().includes(qLower)) ||
+      (t.reminderType && t.reminderType.toLowerCase().includes(qLower)) ||
+      (t.priority && t.priority.toLowerCase().includes(qLower))
+    );
+    renderFilteredTasks(filtered);
+  }
+
+  if(dailyBtn) dailyBtn.addEventListener('click', () => { currentTaskView = 'daily'; setActiveTaskViewButton(dailyBtn); renderTaskView(); });
+  if(weeklyBtn) weeklyBtn.addEventListener('click', () => { currentTaskView = 'weekly'; setActiveTaskViewButton(weeklyBtn); renderTaskView(); });
+  if(monthlyBtn) monthlyBtn.addEventListener('click', () => { currentTaskView = 'monthly'; setActiveTaskViewButton(monthlyBtn); renderTaskView(); });
+
+  if(prevBtn) prevBtn.addEventListener('click', () => {
+    if (currentTaskView === 'daily') selectedTaskDate.setDate(selectedTaskDate.getDate() - 1);
+    else if (currentTaskView === 'weekly') selectedTaskDate.setDate(selectedTaskDate.getDate() - 7);
+    else if (currentTaskView === 'monthly') selectedTaskDate.setMonth(selectedTaskDate.getMonth() - 1);
+    renderTaskView();
+  });
+
+  if(nextBtn) nextBtn.addEventListener('click', () => {
+    if (currentTaskView === 'daily') selectedTaskDate.setDate(selectedTaskDate.getDate() + 1);
+    else if (currentTaskView === 'weekly') selectedTaskDate.setDate(selectedTaskDate.getDate() + 7);
+    else if (currentTaskView === 'monthly') selectedTaskDate.setMonth(selectedTaskDate.getMonth() + 1);
+    renderTaskView();
+  });
+
+  if (searchBtn && searchInput) {
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        performSearch();
+      }
+    });
+  }
+
+  setActiveTaskViewButton(dailyBtn);
+  fetchAndRenderTasks();
+}
+
+/* ==========================================================================
+   ATTACHMENTS PAGE LOGIC
+   ========================================================================== */
+
+if (window.location.pathname.includes('attachments.html')) {
+  const token = localStorage.getItem('token');
+
+  if (!token) {
+    window.location.href = 'index.html';
+  } else {
     async function fetchAllAttachments() {
       try {
         const response = await fetch(`${API_BASE_URL}/api/diary/my-entries`, {
           method: 'GET',
-          headers: {
-            'Authorization': 'Bearer ' + token
-          }
+          headers: { 'Authorization': 'Bearer ' + token }
         });
 
         const tasks = await response.json();
@@ -842,22 +656,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (attachedEntries.length > 0) {
             const cardsGrid = document.createElement('div');
-            cardsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 100%;';
+            cardsGrid.className = 'tasks-cards-grid';
 
             attachedEntries.forEach(task => {
               const card = document.createElement('div');
-              card.style.cssText = 'background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;';
+              card.className = 'card';
+              card.style.cssText = 'background: #fff; padding: 18px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between;';
 
               const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(task.fileUrl);
               let previewHtml = isImage 
-                ? `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;" />`
-                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 10px; color: #b56722; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 2rem;"></i> Document File</div>`;
+                ? `<img src="${task.fileUrl}" alt="Attachment" style="width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;" />`
+                : `<div style="height: 100px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 12px; color: #b56722; font-weight: 600;"><i class="fa-solid fa-file-pdf" style="font-size: 1.8rem;"></i> Document File</div>`;
 
               card.innerHTML = `
                 <div>
                   ${previewHtml}
-                  <h4 style="margin: 0 0 6px 0; font-size: 1rem; color: #0f172a;">${task.title}</h4>
-                  <p style="margin: 0 0 10px 0; font-size: 0.8rem; color: #64748b;">Date: ${task.date ? task.date.split('T')[0] : 'N/A'}</p>
+                  <h4 style="margin: 0 0 6px 0; font-size: 1.05rem; color: #0f172a;">${task.title}</h4>
+                  <p style="margin: 0 0 10px 0; font-size: 0.75rem; color: #64748b;">Date: ${task.date ? task.date.split('T')[0] : 'N/A'}</p>
                 </div>
                 <a href="${task.fileUrl}" target="_blank" style="display: block; text-align: center; padding: 8px; background: #b56722; color: white; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
                   Open File
@@ -875,20 +690,174 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error('Error loading attachments:', err);
         const gridArea = document.getElementById('attachmentsGrid');
         if (gridArea) {
-          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Failed to upload the files.</p>';
+          gridArea.innerHTML = '<p style="text-align: center; color: #ef4444; padding: 40px;">Failed to load attachments.</p>';
         }
       }
     }
 
     fetchAllAttachments();
   }
+}
+/* ==========================================================================
+   EXPENSE TRACKER LOGIC (INCOME, EXPENSES, REPORTS, CHARTS)
+   ========================================================================== */
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then((reg) => console.log('Service Worker registered successfully:', reg.scope))
-        .catch((err) => console.log('Service Worker registration failed:', err));
+if (window.location.pathname.includes('expense.html')) {
+  let transactions = JSON.parse(localStorage.getItem('diarySmartTransactions')) || [];
+  let expenseChartInstance = null;
+
+  const txForm = document.getElementById('transactionForm');
+  const txType = document.getElementById('txType');
+  const txTitle = document.getElementById('txTitle');
+  const txAmount = document.getElementById('txAmount');
+  const txDate = document.getElementById('txDate');
+  
+  const totalIncomeDisplay = document.getElementById('totalIncomeDisplay');
+  const totalExpenseDisplay = document.getElementById('totalExpenseDisplay');
+  const netBalanceDisplay = document.getElementById('netBalanceDisplay');
+  const transactionsListContainer = document.getElementById('transactionsListContainer');
+  const reportMonthFilter = document.getElementById('reportMonthFilter');
+  const monthlyReportDetails = document.getElementById('monthlyReportDetails');
+
+  // Weka tarehe ya leo kwenye input ya tarehe
+  const todayIso = new Date().toISOString().split('T')[0];
+  if(txDate) txDate.value = todayIso;
+  
+  // Weka mwezi wa sasa kwenye filter ya ripoti
+  const currentMonthStr = todayIso.substring(0, 7);
+  if(reportMonthFilter) reportMonthFilter.value = currentMonthStr;
+
+  function saveAndRefresh() {
+    localStorage.setItem('diarySmartTransactions', JSON.stringify(transactions));
+    renderExpenseTracker();
+  }
+
+  if(txForm) {
+    txForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newTx = {
+        id: Date.now().toString(),
+        type: txType.value,
+        title: txTitle.value.trim(),
+        amount: parseFloat(txAmount.value),
+        date: txDate.value
+      };
+
+      transactions.push(newTx);
+      saveAndRefresh();
+
+      txTitle.value = '';
+      txAmount.value = '';
+      txDate.value = todayIso;
+      triggerAlert('success', 'Added!', 'Transaction recorded successfully.');
     });
   }
 
-});
+  window.deleteTransaction = function(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    saveAndRefresh();
+  }
+
+  function renderExpenseTracker() {
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    transactions.forEach(t => {
+      if(t.type === 'income') totalIncome += t.amount;
+      else if(t.type === 'expense') totalExpense += t.amount;
+    });
+
+    const netBalance = totalIncome - totalExpense;
+
+    if(totalIncomeDisplay) totalIncomeDisplay.textContent = `Tsh ${totalIncome.toLocaleString()}`;
+    if(totalExpenseDisplay) totalExpenseDisplay.textContent = `Tsh ${totalExpense.toLocaleString()}`;
+    if(netBalanceDisplay) {
+      netBalanceDisplay.textContent = `Tsh ${netBalance.toLocaleString()}`;
+      netBalanceDisplay.style.color = netBalance >= 0 ? '#16a34a' : '#dc2626';
+    }
+
+    // Render Transactions List
+    if(transactionsListContainer) {
+      if(transactions.length === 0) {
+        transactionsListContainer.innerHTML = '<p style="color: #64748b; font-size: 0.9rem;">No transactions recorded yet.</p>';
+      } else {
+        transactionsListContainer.innerHTML = transactions.slice().reverse().map(t => `
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div>
+              <strong style="font-size: 0.95rem; color: #0f172a; display: block;">${t.title}</strong>
+              <span style="font-size: 0.75rem; color: #64748b;">📅 ${t.date}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <span style="font-weight: 700; color: ${t.type === 'income' ? '#16a34a' : '#dc2626'};">
+                ${t.type === 'income' ? '+' : '-'} Tsh ${t.amount.toLocaleString()}
+              </span>
+              <button onclick="deleteTransaction('${t.id}')" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem;"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    renderMonthlyReportAndChart();
+  }
+
+  function renderMonthlyReportAndChart() {
+    const selectedMonth = reportMonthFilter ? reportMonthFilter.value : currentMonthStr;
+    
+    let monthIncome = 0;
+    let monthExpense = 0;
+
+    const filteredTx = transactions.filter(t => t.date && t.date.startsWith(selectedMonth));
+    filteredTx.forEach(t => {
+      if(t.type === 'income') monthIncome += t.amount;
+      else if(t.type === 'expense') monthExpense += t.amount;
+    });
+
+    const monthSavings = monthIncome - monthExpense;
+
+    if(monthlyReportDetails) {
+      monthlyReportDetails.innerHTML = `
+        <p><strong>Month:</strong> ${selectedMonth}</p>
+        <p><strong>Income:</strong> <span style="color: #16a34a;">Tsh ${monthIncome.toLocaleString()}</span></p>
+        <p><strong>Expenses:</strong> <span style="color: #dc2626;">Tsh ${monthExpense.toLocaleString()}</span></p>
+        <p><strong>Net Savings:</strong> <span style="color: ${monthSavings >= 0 ? '#16a34a' : '#dc2626'};">Tsh ${monthSavings.toLocaleString()}</span></p>
+        <p><strong>Total Transactions:</strong> ${filteredTx.length}</p>
+      `;
+    }
+
+    // Render Chart.js
+    const ctx = document.getElementById('expenseChart');
+    if(ctx) {
+      if(expenseChartInstance) {
+        expenseChartInstance.destroy();
+      }
+
+      expenseChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Income', 'Expenses'],
+          datasets: [{
+            data: [monthIncome, monthExpense],
+            backgroundColor: ['#16a34a', '#dc2626'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+  }
+
+  if(reportMonthFilter) {
+    reportMonthFilter.addEventListener('change', renderMonthlyReportAndChart);
+  }
+
+  renderExpenseTracker();
+}

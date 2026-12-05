@@ -27,13 +27,43 @@ const DiarySchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  // Uwanja huu unahifadhi link ya faili (Picha au PDF) kutoka Cloudflare R2
+  // Vipengele vya Task Manager
+  priority: {
+    type: String,
+    enum: ['Low', 'Medium', 'High'],
+    default: 'Medium'
+  },
+  dueDate: {
+    type: String,
+    default: ''
+  },
+  progress: {
+    type: Number,
+    min: 0,
+    max: 100,
+    default: 0
+  },
+  // VIPENGELE VIPYA VYA SMART REMINDERS & NOTIFICATIONS
+  isReminder: {
+    type: Boolean,
+    default: false
+  },
+  reminderType: {
+    type: String,
+    enum: ['None', 'Birthday', 'Meeting', 'Assignment', 'General'],
+    default: 'None'
+  },
+  reminderDate: {
+    type: String,
+    default: ''
+  },
+  // Uwanja wa faili kutoka Cloudflare R2
   fileUrl: {
     type: String,
     default: ''
   }
 }, {
-  timestamps: true // Huongeza moja kwa moja createdAt na updatedAt
+  timestamps: true
 });
 
 module.exports = mongoose.model('Diary', DiarySchema);

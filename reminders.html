@@ -1,0 +1,33 @@
+<div class="card" style="max-width: 720px; margin: 20px auto; padding: 24px;">
+  <h3 style="color: var(--brand-primary); margin-bottom: 20px;">Smart Reminders.</h3>
+  
+  <form id="reminderForm">
+    <div class="form-group">
+      <label>Kichwa cha Kikumbusho (Title)</label>
+      <input type="text" id="remTitle" class="form-input" placeholder="Mf. Mkutano wa mradi / Siku ya kuzaliwa ya Bro" required>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group flex-1">
+        <label>Aina ya Kikumbusho (Category)</label>
+        <select id="remCategory" class="form-input">
+          <option value="Meeting">Meeting Reminder</option>
+          <option value="Birthday">Birthday Reminder</option>
+          <option value="Assignment">Assignment Reminder</option>
+          <option value="General">General Notification</option>
+        </select>
+      </div>
+      <div class="form-group flex-1">
+        <label>Tarehe ya Tukio (Due Date)</label>
+        <input type="date" id="remDate" class="form-input" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Maelezo ya Ziada (Details)</label>
+      <textarea id="remDesc" class="form-input" rows="3" placeholder="Weka maelezo madogo..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Weka Kikumbusho</button>
+  </form>
+</div>

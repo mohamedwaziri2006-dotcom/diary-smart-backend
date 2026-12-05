@@ -5,7 +5,7 @@ const Diary = require('../models/Diary');
 const addDiaryEntry = async (req, res) => {
   try {
     const userId = req.body.userId || (req.user && (req.user.id || req.user._id));
-    const { title, date, mood, details, content } = req.body;
+    const { title, date, mood, details, content, priority, dueDate, progress } = req.body;
     let fileUrl = '';
 
     // Kama kuna faili limetumwa, lipakie Cloudflare R2
@@ -19,19 +19,25 @@ const addDiaryEntry = async (req, res) => {
       };
 
       await s3Client.send(new PutObjectCommand(uploadParams));
-      
-      // Hakikisha R2_PUBLIC_DOMAIN ipo kwenye .env yako (mfano: https://pub-xxxx.r2.dev)
       fileUrl = `${process.env.R2_PUBLIC_DOMAIN}/${uniqueFileName}`;
     }
 
     const diaryData = {
       userId,
       title,
-      date: date || new Date(),
+      date: date || new Date().toISOString().split('T')[0],
       mood: mood || 'Happy',
       details: details || content || '',
-      fileUrl
+      content: details || content || '',
+      priority: priority || 'Medium',
+      dueDate: dueDate || '',
+      progress: progress !== undefined && progress !== '' ? Number(progress) : 0
     };
+
+    // Weka fileUrl mpya kama imepakiwa
+    if (fileUrl) {
+      diaryData.fileUrl = fileUrl;
+    }
 
     // Angalia kama ni Update au Create mpya
     if (req.params.id) {
@@ -39,6 +45,8 @@ const addDiaryEntry = async (req, res) => {
       return res.status(200).json({ success: true, message: 'Successfully updated', data: updated });
     }
 
+    // Kwa entry mpya, hakikisha fileUrl ipo hata kama ni tupu
+    diaryData.fileUrl = fileUrl || '';
     const newDiary = new Diary(diaryData);
     await newDiary.save();
 

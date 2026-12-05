@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diary Smart</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Financial Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <div class="main-wrapper">
+      <header class="top-nav">
+        <h2 class="tasks-page-title">Expense Tracker.</h2>
+         <!-- Profile Icon -->
+        <div id="profileIcon" class="user-avatar" title="User Profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="profile-svg-icon">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        
+        <!-- Summary Cards (Income, Expenses, Balance) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px;">
+          <div class="card" style="background: #ffffff; padding: 20px; border-radius: 12px;">
+            <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Income</span>
+            <h3 id="totalIncomeDisplay" style="font-size: 1.5rem; color: #16a34a; margin-top: 5px;">Tsh 0</h3>
+          </div>
+          <div class="card" style="background: #ffffff; padding: 20px; border-radius: 12px;">
+            <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Total Expenses</span>
+            <h3 id="totalExpenseDisplay" style="font-size: 1.5rem; color: #dc2626; margin-top: 5px;">Tsh 0</h3>
+          </div>
+          <div class="card" style="background: #ffffff; padding: 20px; border-radius: 12px;">
+            <span style="font-size: 0.85rem; color: #64748b; font-weight: 600;">Net Balance</span>
+            <h3 id="netBalanceDisplay" style="font-size: 1.5rem; color: #0f172a; margin-top: 5px;">Tsh 0</h3>
+          </div>
+        </div>
+
+        <!-- Add Transaction Form Card -->
+        <div class="card" style="background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+          <h3 style="font-size: 1.1rem; color: #0f172a; margin-bottom: 15px;">Add New Transaction</h3>
+          <form id="transactionForm">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 6px;">Type</label>
+                <select id="txType" class="form-input" required>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 6px;">Title / Source</label>
+                <input type="text" id="txTitle" class="form-input" required>
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 6px;">Amount (Tsh)</label>
+                <input type="number" id="txAmount" class="form-input" required min="1">
+              </div>
+              <div>
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 6px;">Date</label>
+                <input type="date" id="txDate" class="form-input" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; border-radius: 8px;">Add Transaction</button>
+          </form>
+        </div>
+
+        <!-- Monthly Reports & Charts Section -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 25px;">
+          
+          <!-- Monthly Report Breakdown -->
+          <div class="card" style="background: #fff; padding: 20px; border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+              <h3 style="font-size: 1.1rem; color: #0f172a;">Monthly Report</h3>
+              <input type="month" id="reportMonthFilter" class="form-input" style="width: auto; padding: 6px 10px;">
+            </div>
+            <div id="monthlyReportDetails" style="font-size: 0.9rem; color: #475569; line-height: 1.8;">
+              <p>Select a month to view summary.</p>
+            </div>
+          </div>
+
+          <!-- Charts Card -->
+          <div class="card" style="background: #fff; padding: 20px; border-radius: 12px;">
+            <h3 style="font-size: 1.1rem; color: #0f172a; margin-bottom: 15px;">Expense vs Income Chart</h3>
+            <div style="position: relative; height: 220px; width: 100%;">
+              <canvas id="expenseChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Recent Transactions List -->
+        <div class="card" style="background: #fff; padding: 20px; border-radius: 12px;">
+          <h3 style="font-size: 1.1rem; color: #0f172a; margin-bottom: 15px;">Transaction History</h3>
+          <div id="transactionsListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+            <p style="color: #64748b; font-size: 0.9rem;">No transactions recorded yet.</p>
+          </div>
+        </div>
+
+        <div><h3 class="app-slogan">Your Life, Organized Smarter.</h3></div>
+      </main>
+    </div>
+  </div>
+
+<!-- Professional Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <a href="diary.html" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      <line x1="9" y1="7" x2="15" y2="7"></line>
+      <line x1="9" y1="11" x2="15" y2="11"></line>
+    </svg>
+  </a>
+
+  <a href="tasks.html" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 11 12 14 22 4"></polyline>
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+    </svg>
+  </a>
+
+  <a href="expense.html" class="nav-item active">
+    <i class="fa-solid fa-wallet nav-icon-fa"></i>
+  </a>
+
+  <a href="goals.html" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <circle cx="12" cy="12" r="6"></circle>
+      <circle cx="12" cy="12" r="2"></circle>
+    </svg>
+  </a>
+
+  <a href="settings.html" class="nav-item active">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </a>
+</nav>
+  <!-- Alert Modal -->
+  <div id="alertModal" class="modal-overlay">
+    <div class="modal-card alert-card">
+      <div id="statusIcon" class="status-icon-wrapper success"></div>
+      <h3 id="alertTitle" class="alert-title">Success!</h3>
+      <p id="alertMessage" class="alert-message">Message goes here...</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
