@@ -157,8 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
 
-          // Tumia mfumo sahihi wa triggerAlert kuonyesha mafanikio na kuhamia diary.html moja kwa moja
-          showAlert('success', 'Welcome Back!', 'Login successful.', 'diary.html');
+          // Inahamia moja kwa moja bila kuganda kwenye popup
+          window.location.replace('diary.html');
         } else {
           showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
           if (submitBtn) {
