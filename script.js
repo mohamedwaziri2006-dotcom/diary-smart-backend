@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
 
-          // Inahamia moja kwa moja bila kuganda kwenye popup
+          // Imeondolewa kabisa popup ili ihamie moja kwa moja bila kukwama
           window.location.replace('diary.html');
         } else {
           showAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid email or password.');
