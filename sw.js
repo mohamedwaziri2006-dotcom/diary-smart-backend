@@ -4,7 +4,7 @@
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
 
-const CACHE_NAME = 'diary-smart-v2';
+const CACHE_NAME = 'diary-smart-v3';
 const offlineFallbackPage = "index.html";
 
 const assetsToCache = [
@@ -48,7 +48,6 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
-  // IMESAHIHISHWA: Imeongezwa nukta kwenye clients.claim()
   self.clients.claim();
 });
 
@@ -57,8 +56,15 @@ if (workbox.navigationPreload.isSupported()) {
   workbox.navigationPreload.enable();
 }
 
-// 4. Mfumo wa Fetch (Inashughulikia maombi ya mtandaoni na offline fallback)
+// 4. Mfumo wa Fetch (Network-First kwa Script/JS na Offline Fallback kwa Kurasa)
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  // Usiingilie maombi ya kwenda kwenye Backend API ya Render
+  if (url.origin !== location.origin) {
+    return;
+  }
+
   // Kama ombi ni la kurasa (navigate), tumia mfumo wa offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith((async () => {
@@ -78,7 +84,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Kwa maombi mengine (faili za CSS, JS, picha, n.k), chota kwenye cache kwanza au nenda mtandaoni
+  // Kwa faili za JavaScript au CSS: Tumia Network-First ili zipakue toleo jipya kila linapokuwepo
+  if (event.request.destination === 'script' || event.request.destination === 'style' || url.pathname.endsWith('.js')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          return caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, networkResponse.clone());
+            return networkResponse;
+          });
+        })
+        .catch(() => {
+          return caches.match(event.request);
+        })
+    );
+    return;
+  }
+
+  // Kwa faili zingine (picha, n.k): Cache-First
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return cachedResponse || fetch(event.request);
