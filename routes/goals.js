@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Goal = require('../models/Goal');
 
-const authModule = require('./auth');
-const verifyToken = authModule.verifyToken; 
+// Iite moja kwa moja kutoka kwenye faili lako la middleware
+const verifyToken = require('../middleware/verifyToken'); 
 
 // 1. Add New Goal
 router.post('/add', verifyToken, async (req, res) => {
