@@ -861,3 +861,146 @@ if (window.location.pathname.includes('expense.html')) {
 
   renderExpenseTracker();
 }
+/* ==========================================================================
+   GOALS TRACKER LOGIC (LOCALSTORAGE)
+   ========================================================================== */
+
+if (window.location.pathname.includes('goals.html') || document.getElementById('goalEntryForm')) {
+  let goals = JSON.parse(localStorage.getItem('diarySmartGoals')) || [];
+
+  const goalEntryForm = document.getElementById('goalEntryForm');
+  const goalTitleInput = document.getElementById('goalTitleInput');
+  const goalDateInput = document.getElementById('goalDateInput');
+  const goalDetailsInput = document.getElementById('goalDetailsInput');
+  const editGoalId = document.getElementById('editGoalId');
+  const goalsListArea = document.getElementById('goalsListArea');
+  const goalSubmitBtn = document.getElementById('goalSubmitBtn');
+  const goalCancelEditBtn = document.getElementById('goalCancelEditBtn');
+  const goalFormHeading = document.getElementById('goalFormHeading');
+
+  const todayIso = new Date().toISOString().split('T')[0];
+  if (goalDateInput && !goalDateInput.value) {
+    goalDateInput.value = todayIso;
+  }
+
+  function saveAndRenderGoals() {
+    localStorage.setItem('diarySmartGoals', JSON.stringify(goals));
+    renderGoalsList();
+  }
+
+  if (goalEntryForm) {
+    goalEntryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = goalTitleInput ? goalTitleInput.value.trim() : '';
+      const date = goalDateInput ? goalDateInput.value : todayIso;
+      const details = goalDetailsInput ? goalDetailsInput.value.trim() : '';
+      const currentEditId = editGoalId ? editGoalId.value : '';
+
+      if (!title) {
+        triggerAlert('error', 'Validation Error', 'Please enter your goal title.');
+        return;
+      }
+
+      if (currentEditId) {
+        goals = goals.map(g => {
+          if (g.id === currentEditId) {
+            return { ...g, title, date, details };
+          }
+          return g;
+        });
+        triggerAlert('success', 'Updated!', 'Goal updated successfully.');
+      } else {
+        const newGoal = {
+          id: Date.now().toString(),
+          title,
+          date,
+          details,
+          completed: false
+        };
+        goals.push(newGoal);
+        triggerAlert('success', 'Saved!', 'New goal saved successfully.');
+      }
+
+      goalEntryForm.reset();
+      if (editGoalId) editGoalId.value = '';
+      if (goalDateInput) goalDateInput.value = todayIso;
+      if (goalSubmitBtn) goalSubmitBtn.textContent = 'Save';
+      if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'none';
+      if (goalFormHeading) goalFormHeading.textContent = 'Set New Goal.';
+
+      saveAndRenderGoals();
+    });
+  }
+
+  if (goalCancelEditBtn) {
+    goalCancelEditBtn.addEventListener('click', () => {
+      goalEntryForm.reset();
+      if (editGoalId) editGoalId.value = '';
+      if (goalDateInput) goalDateInput.value = todayIso;
+      if (goalSubmitBtn) goalSubmitBtn.textContent = 'Save';
+      goalCancelEditBtn.style.display = 'none';
+      if (goalFormHeading) goalFormHeading.textContent = 'Set New Goal.';
+    });
+  }
+
+  window.editGoal = function(id) {
+    const goal = goals.find(g => g.id === id);
+    if (goal) {
+      if (editGoalId) editGoalId.value = goal.id;
+      if (goalTitleInput) goalTitleInput.value = goal.title;
+      if (goalDateInput) goalDateInput.value = goal.date || todayIso;
+      if (goalDetailsInput) goalDetailsInput.value = goal.details || '';
+      if (goalSubmitBtn) goalSubmitBtn.textContent = 'Update';
+      if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'inline-block';
+      if (goalFormHeading) goalFormHeading.textContent = 'Edit Goal.';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  window.deleteGoal = function(id) {
+    goals = goals.filter(g => g.id !== id);
+    saveAndRenderGoals();
+    triggerAlert('success', 'Deleted!', 'Goal has been deleted.');
+  };
+
+  window.toggleGoalComplete = function(id) {
+    goals = goals.map(g => {
+      if (g.id === id) {
+        return { ...g, completed: !g.completed };
+      }
+      return g;
+    });
+    saveAndRenderGoals();
+  };
+
+function renderGoalsList() {
+    if (!goalsListArea) return;
+    if (goals.length === 0) {
+      goalsListArea.innerHTML = '<p style="text-align:center; color:#64748b; padding: 20px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;">No goals recorded yet.</p>';
+      return;
+    }
+
+    goalsListArea.innerHTML = goals.slice().reverse().map(g => {
+      const btnFadeStyle = g.completed ? 'opacity: 0.4; pointer-events: none;' : 'opacity: 1;';
+      const cardFadeStyle = g.completed ? 'background: #f8fafc;' : 'background: #fff;';
+
+      return `
+        <div style="${cardFadeStyle} padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.25s ease;">
+          <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+            <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="toggleGoalComplete('${g.id}')" style="width: 20px; height: 20px; accent-color: #d97706; cursor: pointer;">
+            <div>
+              <strong style="font-size: 1rem; display: block; ${g.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #0f172a;'}">${g.title}</strong>
+              <span style="font-size: 0.75rem; color: #64748b; ${g.completed ? 'opacity: 0.6;' : ''}">📅 Target: ${g.date || 'N/A'}</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; transition: opacity 0.25s ease; ${btnFadeStyle}">
+            <button ${g.completed ? 'disabled' : ''} onclick="editGoal('${g.id}')" style="padding: 6px 12px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+            <button ${g.completed ? 'disabled' : ''} onclick="deleteGoal('${g.id}')" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderGoalsList();
+}
