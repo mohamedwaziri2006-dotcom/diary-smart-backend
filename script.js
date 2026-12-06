@@ -1029,18 +1029,23 @@ if (window.location.pathname.includes('goals.html') || document.getElementById('
       const cardFadeStyle = g.completed ? 'background: #f8fafc;' : 'background: #fff;';
 
       return `
-        <div style="${cardFadeStyle} padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.25s ease;">
-          <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-            <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="toggleGoalComplete('${goalId}', ${g.completed})" style="width: 20px; height: 20px; accent-color: #d97706; cursor: pointer;">
-            <div>
-              <strong style="font-size: 1rem; display: block; ${g.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #0f172a;'}">${g.title}</strong>
-              <span style="font-size: 0.75rem; color: #64748b; ${g.completed ? 'opacity: 0.6;' : ''}">📅 Target: ${g.date ? g.date.split('T')[0] : 'N/A'}</span>
+        <div style="${cardFadeStyle} padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.25s ease;">
+          
+          <!-- Sehemu ya Juu: Checkbox na Maandishi ya Lengo -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; width: 100%;">
+            <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="toggleGoalComplete('${goalId}', ${g.completed})" style="width: 20px; height: 20px; accent-color: #d97706; cursor: pointer; margin-top: 2px; flex-shrink: 0;">
+            <div style="flex: 1; word-break: break-word;">
+              <strong style="font-size: 0.95rem; display: block; line-height: 1.4; ${g.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #0f172a;'}">${g.title}</strong>
+              <span style="font-size: 0.75rem; color: #64748b; display: block; margin-top: 4px; ${g.completed ? 'opacity: 0.6;' : ''}">📅 Target: ${g.date ? g.date.split('T')[0] : 'N/A'}</span>
             </div>
           </div>
-          <div style="display: flex; gap: 8px; transition: opacity 0.25s ease; ${btnFadeStyle}">
-            <button ${g.completed ? 'disabled' : ''} onclick="editGoal('${goalId}')" style="padding: 6px 12px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
-            <button ${g.completed ? 'disabled' : ''} onclick="deleteGoal('${goalId}')" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
+
+          <!-- Sehemu ya Chini: Vitufe vya Edit na Delete vimekaa kwa usawa pembeni -->
+          <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px; transition: opacity 0.25s ease; ${btnFadeStyle}">
+            <button ${g.completed ? 'disabled' : ''} onclick="editGoal('${goalId}')" style="padding: 6px 14px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+            <button ${g.completed ? 'disabled' : ''} onclick="deleteGoal('${goalId}')" style="padding: 6px 14px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
           </div>
+
         </div>
       `;
     }).join('');
