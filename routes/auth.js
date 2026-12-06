@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const User = require('../models/User');
 
 // --- 1. MIDDLEWARE YA KUHAKIKI TOKEN (VERIFY TOKEN) ---
@@ -131,49 +133,93 @@ router.put('/update-profile', verifyToken, async (req, res) => {
   }
 });
 
-// Tunatuma router pamoja na verifyToken
-router.verifyToken = verifyToken;
-module.exports = router;
-// --- 6. FORGOT PASSWORD ---
+// --- 6. FORGOT PASSWORD (Inatengeneza Token na kutuma Email halisi) ---
 router.post('/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
-    
-    // Angalia kama email ipo kwenye database
     const user = await User.findOne({ email });
+    
     if (!user) {
       return res.status(404).json({ message: 'This email address is not registered in the system' });
     }
 
-    // Hapa unaweza kutengeneza token ya ziada au kutuma email
-    // Kwa sasa tunatoa jibu la mafanikio kwamba maelekezo yametumwa
-    res.json({ message: 'Password reset instructions have been sent to your email' });
+    // Tengeneza token ya siri ya kipekee
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    
+    // Hifadhi token kwenye database na weka muda wa kuisha (dakika 15 ijayo)
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; 
+    await user.save();
+
+    // Sanidi Nodemailer kutuma email (hakikisha EMAIL_USER na EMAIL_PASS vipo kwenye faili lako la .env)
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      }
+    });
+
+    // Link itakayotumwa kwenye email ya mtumiaji
+    const resetUrl = `https://www.diarysmartapp.com/reset-password.html?token=${resetToken}`;
+
+    const mailOptions = {
+      from: '"Diary Smart Support" <no-reply@diarysmartapp.com>',
+      to: user.email,
+      subject: 'Password Reset Request - Diary Smart',
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+          <h2 style="color: #b56722;">Diary Smart Password Reset</h2>
+          <p>Hello <b>${user.username}</b>,</p>
+          <p>You requested a password reset for your Diary Smart account. Click the button below to reset your password:</p>
+          <a href="${resetUrl}" style="display: inline-block; padding: 12px 20px; background: #b56722; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 15px 0;">Reset Password</a>
+          <p>If you didn't request this, please ignore this email. This link will expire in 15 minutes.</p>
+        </div>
+      `
+    };
+
+    await transporter.sendMail(mailOptions);
+    res.json({ message: 'Password reset instructions have been sent to your email.' });
 
   } catch (error) {
     console.error('Forgot Password Error:', error);
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error while sending email', error: error.message });
   }
 });
-// 3. KUBADILI / KWEKA NENOSIRI JIPYA (RESET PASSWORD)
-router.post('/reset-password', async (req, res) => {
-  try {
-    const { email, newPassword } = req.body;
 
-    const user = await User.findOne({ email });
+// --- 7. RESET PASSWORD KUPITIA TOKEN ---
+router.post('/reset-password/:token', async (req, res) => {
+  try {
+    const { newPassword } = req.body;
+    const { token } = req.params;
+
+    // Tafuta mtumiaji mwenye token hiyo na ambayo muda wake haujaisha
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpire: { $gt: Date.now() }
+    });
+
     if (!user) {
-      return res.status(404).json({ message: 'User not found!' });
+      return res.status(400).json({ message: 'Invalid or expired password reset token.' });
     }
 
-    // Fanya nenosiri jipya liwe la siri (Hash password)
+    // Ficha nenosiri jipya
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-
-    // Sasisha nenosiri kwenye database
-    user.password = hashedPassword;
+    user.password = await bcrypt.hash(newPassword, salt);
+    
+    // Safisha token baada ya kutumika
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    
     await user.save();
 
-    res.status(200).json({ message: 'Password changed successfully!' });
+    res.status(200).json({ message: 'Password changed successfully! You can now login.' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Reset Password Error:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
+
+// Kuweka verifyToken kwenye router na kusafirisha
+router.verifyToken = verifyToken;
+module.exports = router;

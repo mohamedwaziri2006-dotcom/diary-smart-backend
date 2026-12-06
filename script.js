@@ -1053,3 +1053,204 @@ if (window.location.pathname.includes('goals.html') || document.getElementById('
 
   fetchGoals();
 }
+
+/* ==========================================================================
+   ACCOUNT SETTINGS & PASSWORD UPDATE LOGIC
+   ========================================================================== */
+
+if (window.location.pathname.includes('settings.html') || document.getElementById('settingsForm')) {
+  const settingsForm = document.getElementById('settingsForm');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const confirmPasswordInput = document.getElementById('confirmPassword');
+  const saveChangesBtn = document.getElementById('saveChangesBtn');
+
+  if (nameInput) nameInput.value = localStorage.getItem('username') || '';
+  if (emailInput) emailInput.value = localStorage.getItem('email') || '';
+
+  if (settingsForm) {
+    settingsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        triggerAlert('error', 'Session Expired!', 'Please login again.', 'index.html');
+        return;
+      }
+
+      const username = nameInput ? nameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+      const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
+
+      if (!username || !email) {
+        triggerAlert('error', 'Validation Error', 'Name and Email are required.');
+        return;
+      }
+
+      if (password || confirmPassword) {
+        if (password !== confirmPassword) {
+          triggerAlert('error', 'Password Mismatch!', 'Password and Confirm Password do not match.');
+          return;
+        }
+        if (password.length < 6) {
+          triggerAlert('error', 'Weak Password!', 'Password must be at least 6 characters long.');
+          return;
+        }
+      }
+
+      const originalBtnText = saveChangesBtn ? saveChangesBtn.textContent : 'Save Changes';
+      if (saveChangesBtn) {
+        saveChangesBtn.disabled = true;
+        saveChangesBtn.textContent = 'Saving...';
+      }
+
+      try {
+        const bodyPayload = { username, email };
+        if (password) {
+          bodyPayload.password = password;
+        }
+
+        const response = await fetch(`${API_BASE_URL}/api/auth/update-profile`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(bodyPayload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          localStorage.setItem('username', data.user?.username || username);
+          localStorage.setItem('email', data.user?.email || email);
+
+          if (passwordInput) passwordInput.value = '';
+          if (confirmPasswordInput) confirmPasswordInput.value = '';
+
+          triggerAlert('success', 'Updated!', 'Profile and password updated successfully!');
+        } else {
+          triggerAlert('error', 'Update Failed!', data.message || data.msg || 'Could not update settings.');
+        }
+      } catch (err) {
+        console.error('Settings Update Error:', err);
+        triggerAlert('error', 'Network Error!', 'Failed to connect to server.');
+      } finally {
+        if (saveChangesBtn) {
+          saveChangesBtn.disabled = false;
+          saveChangesBtn.textContent = originalBtnText;
+        }
+      }
+    });
+  }
+}
+
+/* ==========================================================================
+   SECURE TOKEN-BASED PASSWORD RESET & FORGOT PASSWORD LOGIC
+   ========================================================================== */
+
+// 1. Forgot Password Form Submission (forgot-password.html)
+if (window.location.pathname.includes('forgot-password.html') || document.getElementById('forgotPasswordForm')) {
+  const forgotForm = document.getElementById('forgotPasswordForm');
+  const forgotEmail = document.getElementById('forgotEmail');
+  const forgotSubmitBtn = document.getElementById('forgotSubmitBtn');
+
+  if (forgotForm) {
+    forgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = forgotEmail ? forgotEmail.value.trim() : '';
+
+      if (!email) {
+        triggerAlert('error', 'Error', 'Please enter your email address.');
+        return;
+      }
+
+      if (forgotSubmitBtn) {
+        forgotSubmitBtn.disabled = true;
+        forgotSubmitBtn.textContent = 'Sending...';
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          triggerAlert('success', 'Email Sent!', data.message || 'Check your inbox for reset instructions.');
+          forgotForm.reset();
+        } else {
+          triggerAlert('error', 'Failed', data.message || 'Email not found.');
+        }
+      } catch (err) {
+        console.error('Forgot Password Error:', err);
+        triggerAlert('error', 'Network Error', 'Unable to connect to server.');
+      } finally {
+        if (forgotSubmitBtn) {
+          forgotSubmitBtn.disabled = false;
+          forgotSubmitBtn.textContent = 'Send Reset Link';
+        }
+      }
+    });
+  }
+}
+
+// 2. Reset Password Form Submission (reset-password.html?token=...)
+if (window.location.pathname.includes('reset-password.html') || document.getElementById('resetPasswordForm')) {
+  const resetForm = document.getElementById('resetPasswordForm');
+  const newPasswordInput = document.getElementById('newPassword');
+  const resetSubmitBtn = document.getElementById('resetSubmitBtn');
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const token = urlParams.get('token');
+
+  if (!token) {
+    triggerAlert('error', 'Invalid Link', 'Password reset token is missing or invalid.', 'index.html');
+  }
+
+  if (resetForm) {
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPassword = newPasswordInput ? newPasswordInput.value : '';
+
+      if (!newPassword || newPassword.length < 6) {
+        triggerAlert('error', 'Weak Password', 'Password must be at least 6 characters long.');
+        return;
+      }
+
+      if (resetSubmitBtn) {
+        resetSubmitBtn.disabled = true;
+        resetSubmitBtn.textContent = 'Updating...';
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/reset-password/${token}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newPassword })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          triggerAlert('success', 'Success!', data.message || 'Password changed successfully!', 'index.html');
+        } else {
+          triggerAlert('error', 'Failed', data.message || 'Invalid or expired token.');
+        }
+      } catch (err) {
+        console.error('Reset Password Error:', err);
+        triggerAlert('error', 'Network Error', 'Unable to connect to server.');
+      } finally {
+        if (resetSubmitBtn) {
+          resetSubmitBtn.disabled = false;
+          resetSubmitBtn.textContent = 'Update Password';
+        }
+      }
+    });
+  }
+}
