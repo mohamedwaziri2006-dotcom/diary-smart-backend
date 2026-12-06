@@ -2,14 +2,12 @@ const express = require('express');
 const router = express.Router();
 const Goal = require('../models/Goal');
 
-// Hapa tunaita auth.js kisha tunachukua .verifyToken yake maalum
 const authModule = require('./auth');
 const verifyToken = authModule.verifyToken; 
 
 // 1. Add New Goal
 router.post('/add', verifyToken, async (req, res) => {
   try {
-    console.log("USER DATA FROM TOKEN:", req.user);
     const { title, date, details } = req.body;
     
     const newGoal = new Goal({ 
@@ -30,7 +28,6 @@ router.post('/add', verifyToken, async (req, res) => {
 // 2. Get User Goals
 router.get('/my-goals', verifyToken, async (req, res) => {
   try {
-    console.log("USER ID KUPATA GOALS:", req.user);
     const userId = req.user.id || req.user._id;
     const goals = await Goal.find({ userId: userId }).sort({ createdAt: -1 });
     res.json(goals);

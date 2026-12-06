@@ -5,7 +5,7 @@ const GoalSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId, 
     ref: 'User', 
     required: true,
-    index: true // Inasaidia MongoDB kutafuta goals za mtumiaji haraka zaidi
+    index: true 
   },
   title: { 
     type: String, 

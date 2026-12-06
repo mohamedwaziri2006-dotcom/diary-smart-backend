@@ -698,6 +698,7 @@ if (window.location.pathname.includes('attachments.html')) {
     fetchAllAttachments();
   }
 }
+
 /* ==========================================================================
    EXPENSE TRACKER LOGIC (INCOME, EXPENSES, REPORTS, CHARTS)
    ========================================================================== */
@@ -719,11 +720,9 @@ if (window.location.pathname.includes('expense.html')) {
   const reportMonthFilter = document.getElementById('reportMonthFilter');
   const monthlyReportDetails = document.getElementById('monthlyReportDetails');
 
-  // Weka tarehe ya leo kwenye input ya tarehe
   const todayIso = new Date().toISOString().split('T')[0];
   if(txDate) txDate.value = todayIso;
   
-  // Weka mwezi wa sasa kwenye filter ya ripoti
   const currentMonthStr = todayIso.substring(0, 7);
   if(reportMonthFilter) reportMonthFilter.value = currentMonthStr;
 
@@ -776,7 +775,6 @@ if (window.location.pathname.includes('expense.html')) {
       netBalanceDisplay.style.color = netBalance >= 0 ? '#16a34a' : '#dc2626';
     }
 
-    // Render Transactions List
     if(transactionsListContainer) {
       if(transactions.length === 0) {
         transactionsListContainer.innerHTML = '<p style="color: #64748b; font-size: 0.9rem;">No transactions recorded yet.</p>';
@@ -825,7 +823,6 @@ if (window.location.pathname.includes('expense.html')) {
       `;
     }
 
-    // Render Chart.js
     const ctx = document.getElementById('expenseChart');
     if(ctx) {
       if(expenseChartInstance) {
@@ -861,12 +858,13 @@ if (window.location.pathname.includes('expense.html')) {
 
   renderExpenseTracker();
 }
+
 /* ==========================================================================
-   GOALS TRACKER LOGIC (LOCALSTORAGE)
+   GOALS TRACKER LOGIC (BACKEND API INTEGRATION & FADING BUTTONS)
    ========================================================================== */
 
 if (window.location.pathname.includes('goals.html') || document.getElementById('goalEntryForm')) {
-  let goals = JSON.parse(localStorage.getItem('diarySmartGoals')) || [];
+  let goals = [];
 
   const goalEntryForm = document.getElementById('goalEntryForm');
   const goalTitleInput = document.getElementById('goalTitleInput');
@@ -883,52 +881,77 @@ if (window.location.pathname.includes('goals.html') || document.getElementById('
     goalDateInput.value = todayIso;
   }
 
-  function saveAndRenderGoals() {
-    localStorage.setItem('diarySmartGoals', JSON.stringify(goals));
-    renderGoalsList();
+  async function fetchGoals() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/goals/my-goals`, {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await response.json();
+      if (response.ok && Array.isArray(data)) {
+        goals = data;
+        renderGoalsList();
+      }
+    } catch (err) {
+      console.error('Error fetching goals:', err);
+    }
   }
 
   if (goalEntryForm) {
-    goalEntryForm.addEventListener('submit', (e) => {
+    goalEntryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = goalTitleInput ? goalTitleInput.value.trim() : '';
       const date = goalDateInput ? goalDateInput.value : todayIso;
       const details = goalDetailsInput ? goalDetailsInput.value.trim() : '';
       const currentEditId = editGoalId ? editGoalId.value : '';
+      const token = localStorage.getItem('token');
 
       if (!title) {
         triggerAlert('error', 'Validation Error', 'Please enter your goal title.');
         return;
       }
 
-      if (currentEditId) {
-        goals = goals.map(g => {
-          if (g.id === currentEditId) {
-            return { ...g, title, date, details };
-          }
-          return g;
+      try {
+        let url = `${API_BASE_URL}/api/goals/add`;
+        let method = 'POST';
+        let bodyData = { title, date, details };
+
+        if (currentEditId) {
+          url = `${API_BASE_URL}/api/goals/update/${currentEditId}`;
+          method = 'PUT';
+        }
+
+        const response = await fetch(url, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(bodyData)
         });
-        triggerAlert('success', 'Updated!', 'Goal updated successfully.');
-      } else {
-        const newGoal = {
-          id: Date.now().toString(),
-          title,
-          date,
-          details,
-          completed: false
-        };
-        goals.push(newGoal);
-        triggerAlert('success', 'Saved!', 'New goal saved successfully.');
+
+        if (response.ok) {
+          triggerAlert('success', currentEditId ? 'Updated!' : 'Saved!', currentEditId ? 'Goal updated successfully.' : 'New goal saved successfully.');
+          goalEntryForm.reset();
+          if (editGoalId) editGoalId.value = '';
+          if (goalDateInput) goalDateInput.value = todayIso;
+          if (goalSubmitBtn) goalSubmitBtn.textContent = 'Save';
+          if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'none';
+          if (goalFormHeading) goalFormHeading.textContent = 'Set New Goal.';
+          fetchGoals();
+        } else {
+          triggerAlert('error', 'Error!', 'Failed to save goal.');
+        }
+      } catch (error) {
+        console.error('Goal Save Error:', error);
+        triggerAlert('error', 'Network Error!', 'Unable to connect to server.');
       }
-
-      goalEntryForm.reset();
-      if (editGoalId) editGoalId.value = '';
-      if (goalDateInput) goalDateInput.value = todayIso;
-      if (goalSubmitBtn) goalSubmitBtn.textContent = 'Save';
-      if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'none';
-      if (goalFormHeading) goalFormHeading.textContent = 'Set New Goal.';
-
-      saveAndRenderGoals();
     });
   }
 
@@ -944,11 +967,11 @@ if (window.location.pathname.includes('goals.html') || document.getElementById('
   }
 
   window.editGoal = function(id) {
-    const goal = goals.find(g => g.id === id);
+    const goal = goals.find(g => (g._id === id || g.id === id));
     if (goal) {
-      if (editGoalId) editGoalId.value = goal.id;
+      if (editGoalId) editGoalId.value = goal._id || goal.id;
       if (goalTitleInput) goalTitleInput.value = goal.title;
-      if (goalDateInput) goalDateInput.value = goal.date || todayIso;
+      if (goalDateInput) goalDateInput.value = goal.date ? goal.date.split('T')[0] : todayIso;
       if (goalDetailsInput) goalDetailsInput.value = goal.details || '';
       if (goalSubmitBtn) goalSubmitBtn.textContent = 'Update';
       if (goalCancelEditBtn) goalCancelEditBtn.style.display = 'inline-block';
@@ -957,23 +980,43 @@ if (window.location.pathname.includes('goals.html') || document.getElementById('
     }
   };
 
-  window.deleteGoal = function(id) {
-    goals = goals.filter(g => g.id !== id);
-    saveAndRenderGoals();
-    triggerAlert('success', 'Deleted!', 'Goal has been deleted.');
-  };
-
-  window.toggleGoalComplete = function(id) {
-    goals = goals.map(g => {
-      if (g.id === id) {
-        return { ...g, completed: !g.completed };
+  window.deleteGoal = async function(id) {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/goals/delete/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (response.ok) {
+        triggerAlert('success', 'Deleted!', 'Goal has been deleted.');
+        fetchGoals();
       }
-      return g;
-    });
-    saveAndRenderGoals();
+    } catch (err) {
+      console.error('Delete Error:', err);
+      triggerAlert('error', 'Error', 'Failed to delete goal.');
+    }
   };
 
-function renderGoalsList() {
+  window.toggleGoalComplete = async function(id, currentStatus) {
+    const token = localStorage.getItem('token');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/goals/update/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ completed: !currentStatus })
+      });
+      if (response.ok) {
+        fetchGoals();
+      }
+    } catch (err) {
+      console.error('Toggle Error:', err);
+    }
+  };
+
+  function renderGoalsList() {
     if (!goalsListArea) return;
     if (goals.length === 0) {
       goalsListArea.innerHTML = '<p style="text-align:center; color:#64748b; padding: 20px; background:#fff; border-radius:12px; border:1px solid #e2e8f0;">No goals recorded yet.</p>';
@@ -981,26 +1024,27 @@ function renderGoalsList() {
     }
 
     goalsListArea.innerHTML = goals.slice().reverse().map(g => {
+      const goalId = g._id || g.id;
       const btnFadeStyle = g.completed ? 'opacity: 0.4; pointer-events: none;' : 'opacity: 1;';
       const cardFadeStyle = g.completed ? 'background: #f8fafc;' : 'background: #fff;';
 
       return `
         <div style="${cardFadeStyle} padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.25s ease;">
           <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-            <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="toggleGoalComplete('${g.id}')" style="width: 20px; height: 20px; accent-color: #d97706; cursor: pointer;">
+            <input type="checkbox" ${g.completed ? 'checked' : ''} onclick="toggleGoalComplete('${goalId}', ${g.completed})" style="width: 20px; height: 20px; accent-color: #d97706; cursor: pointer;">
             <div>
               <strong style="font-size: 1rem; display: block; ${g.completed ? 'text-decoration: line-through; color: #94a3b8;' : 'color: #0f172a;'}">${g.title}</strong>
-              <span style="font-size: 0.75rem; color: #64748b; ${g.completed ? 'opacity: 0.6;' : ''}">📅 Target: ${g.date || 'N/A'}</span>
+              <span style="font-size: 0.75rem; color: #64748b; ${g.completed ? 'opacity: 0.6;' : ''}">📅 Target: ${g.date ? g.date.split('T')[0] : 'N/A'}</span>
             </div>
           </div>
           <div style="display: flex; gap: 8px; transition: opacity 0.25s ease; ${btnFadeStyle}">
-            <button ${g.completed ? 'disabled' : ''} onclick="editGoal('${g.id}')" style="padding: 6px 12px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
-            <button ${g.completed ? 'disabled' : ''} onclick="deleteGoal('${g.id}')" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
+            <button ${g.completed ? 'disabled' : ''} onclick="editGoal('${goalId}')" style="padding: 6px 12px; background: #d97706; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Edit</button>
+            <button ${g.completed ? 'disabled' : ''} onclick="deleteGoal('${goalId}')" style="padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Delete</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  renderGoalsList();
+  fetchGoals();
 }
