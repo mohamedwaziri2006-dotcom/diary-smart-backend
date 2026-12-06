@@ -1254,3 +1254,115 @@ if (window.location.pathname.includes('reset-password.html') || document.getElem
     });
   }
 }
+/* ==========================================================================
+   REGISTRATION & TERMS MODAL LOGIC (register.html)
+   ========================================================================== */
+
+if (window.location.pathname.includes('register.html') || document.getElementById('registerForm')) {
+  const registerForm = document.getElementById('registerForm');
+  const openTermsBtn = document.getElementById('openTerms');
+  const termsModal = document.getElementById('termsModal');
+  const closeTermsBtn = document.getElementById('closeTerms');
+  const agreeBtn = document.getElementById('agreeBtn');
+  const termsCheckbox = document.getElementById('terms');
+
+  // 1. Kufungua Modal ya Terms & Conditions
+  if (openTermsBtn && termsModal) {
+    openTermsBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      termsModal.classList.add('active');
+      termsModal.style.display = 'flex';
+    });
+  }
+
+  // 2. Kufunga Modal kwa kitufe cha X
+  if (closeTermsBtn && termsModal) {
+    closeTermsBtn.addEventListener('click', () => {
+      termsModal.classList.remove('active');
+      termsModal.style.display = 'none';
+    });
+  }
+
+  // 3. Kitufe cha "I AGREE" (Kinafunga modal na kuweka tiki kwenye checkbox)
+  if (agreeBtn && termsModal) {
+    agreeBtn.addEventListener('click', () => {
+      if (termsCheckbox) termsCheckbox.checked = true;
+      termsModal.classList.remove('active');
+      termsModal.style.display = 'none';
+    });
+  }
+
+  // 4. Kufunga Modal ukibonyeza nje ya kadi (overlay)
+  if (termsModal) {
+    termsModal.addEventListener('click', (e) => {
+      if (e.target === termsModal) {
+        termsModal.classList.remove('active');
+        termsModal.style.display = 'none';
+      }
+    });
+  }
+
+  // 5. Kusajili Mtumiaji Mpya (Register Form Submission)
+  if (registerForm) {
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const usernameInput = document.getElementById('username');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const confirmPasswordInput = document.getElementById('confirmPassword');
+      const submitBtn = registerForm.querySelector('button[type="submit"]');
+
+      const username = usernameInput ? usernameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passwordInput ? passwordInput.value : '';
+      const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
+
+      if (!username || !email || !password) {
+        triggerAlert('error', 'Missing Fields', 'Please fill in all required fields.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        triggerAlert('error', 'Password Mismatch', 'Passwords do not match.');
+        return;
+      }
+
+      if (password.length < 6) {
+        triggerAlert('error', 'Weak Password', 'Password must be at least 6 characters long.');
+        return;
+      }
+
+      const originalBtnText = submitBtn ? submitBtn.textContent : 'Create Account';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Account...';
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          triggerAlert('success', 'Registration Complete!', data.message || 'Account created successfully!', 'index.html');
+          registerForm.reset();
+        } else {
+          triggerAlert('error', 'Registration Failed', data.message || 'Could not create account.');
+        }
+      } catch (err) {
+        console.error('Register Error:', err);
+        triggerAlert('error', 'Network Error', 'Unable to connect to server.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
+    });
+  }
+}
