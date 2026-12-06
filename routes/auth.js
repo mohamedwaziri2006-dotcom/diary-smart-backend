@@ -91,7 +91,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// --- 4. PATA TAARIFA ZA MTUMIAJI ALIYELOGIN (Kwa ajili ya Settings Page) ---
+// --- 4. PATA TAARIFA ZA MTUMIAJI ALIYELOGIN ---
 router.get('/me', verifyToken, async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
@@ -104,7 +104,7 @@ router.get('/me', verifyToken, async (req, res) => {
   }
 });
 
-// --- 5. BADILISHA TAARIFA / PASSWORD (Kwa ajili ya Settings Page) ---
+// --- 5. BADILISHA TAARIFA / PASSWORD ---
 router.put('/update-profile', verifyToken, async (req, res) => {
   try {
     const { username, email, password } = req.body;
@@ -117,7 +117,6 @@ router.put('/update-profile', verifyToken, async (req, res) => {
     if (username) user.username = username;
     if (email) user.email = email;
 
-    // Kama amejaza nenosiri jipya, lifiche kwanza
     if (password && password.trim() !== '') {
       const salt = await bcrypt.genSalt(10);
       user.password = await bcrypt.hash(password, salt);
@@ -133,7 +132,7 @@ router.put('/update-profile', verifyToken, async (req, res) => {
   }
 });
 
-// --- 6. FORGOT PASSWORD (Inatengeneza Token na kutuma Email halisi) ---
+// --- 6. FORGOT PASSWORD ---
 router.post('/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
@@ -143,24 +142,23 @@ router.post('/forgot-password', async (req, res) => {
       return res.status(404).json({ message: 'This email address is not registered in the system' });
     }
 
-    // Tengeneza token ya siri ya kipekee
     const resetToken = crypto.randomBytes(32).toString('hex');
     
-    // Hifadhi token kwenye database na weka muda wa kuisha (dakika 15 ijayo)
     user.resetPasswordToken = resetToken;
     user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; 
     await user.save();
 
-    // Sanidi Nodemailer kutuma email (hakikisha EMAIL_USER na EMAIL_PASS vipo kwenye faili lako la .env)
+    // Usanidi sahihi unaoruhusiwa na Render (Port 465 na secure true)
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
       }
     });
 
-    // Link itakayotumwa kwenye email ya mtumiaji
     const resetUrl = `https://www.diarysmartapp.com/reset-password.html?token=${resetToken}`;
 
     const mailOptions = {
@@ -193,7 +191,6 @@ router.post('/reset-password/:token', async (req, res) => {
     const { newPassword } = req.body;
     const { token } = req.params;
 
-    // Tafuta mtumiaji mwenye token hiyo na ambayo muda wake haujaisha
     const user = await User.findOne({
       resetPasswordToken: token,
       resetPasswordExpire: { $gt: Date.now() }
@@ -203,11 +200,9 @@ router.post('/reset-password/:token', async (req, res) => {
       return res.status(400).json({ message: 'Invalid or expired password reset token.' });
     }
 
-    // Ficha nenosiri jipya
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
     
-    // Safisha token baada ya kutumika
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
     
@@ -220,6 +215,4 @@ router.post('/reset-password/:token', async (req, res) => {
   }
 });
 
-// Kuweka verifyToken kwenye router na kusafirisha
-router.verifyToken = verifyToken;
 module.exports = router;
