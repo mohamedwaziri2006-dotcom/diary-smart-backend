@@ -35,9 +35,10 @@ const DIARY_TRANSLATIONS = {
     lang_updated_title: 'Language Updated!',
     lang_updated_msg: 'App language has been set to English.',
     task_management_title: 'Task Management.',
-  view_all_attachments: 'View All Attachments',
-  search_tasks_placeholder: 'Search tasks...',
-  search_btn: 'Search',
+    view_all_attachments: 'View All Attachments',
+    search_tasks_placeholder: 'Search tasks...',
+    search_btn: 'Search',
+
     // Diary
     write_diary_title: "Write Today's Diary.",
     entry_title_label: 'Entry Title',
@@ -64,6 +65,7 @@ const DIARY_TRANSLATIONS = {
     memory_details_label: 'Memory Details',
     save_diary_btn: 'Keep a Diary',
     update_entry_btn: 'Update Entry',
+    attach_file_title: 'Attach Image or Document (Max 10MB)',
 
     // Expense
     expense_tracker_title: 'Expense Tracker.',
@@ -182,9 +184,10 @@ const DIARY_TRANSLATIONS = {
     lang_updated_title: 'Lugha Imebadilishwa!',
     lang_updated_msg: 'Lugha ya programu sasa ni Kiswahili.',
     task_management_title: 'Usimamizi wa Kazi.',
-view_all_attachments: 'Angalia Viambatisho Vyote',
-search_tasks_placeholder: 'Tafuta kazi...',
-search_btn: 'Tafuta',
+    view_all_attachments: 'Angalia Viambatisho Vyote',
+    search_tasks_placeholder: 'Tafuta kazi...',
+    search_btn: 'Tafuta',
+
     // Diary
     write_diary_title: 'Andika Diary ya Leo.',
     entry_title_label: 'Kichwa cha Ingizo',
@@ -211,6 +214,7 @@ search_btn: 'Tafuta',
     memory_details_label: 'Maelezo ya Kumbukumbu',
     save_diary_btn: 'Hifadhi Diary',
     update_entry_btn: 'Sasisha Ingizo',
+    attach_file_title: 'Ambatisha Picha au Hati (Upeo 10MB)',
 
     // Expense
     expense_tracker_title: 'Kifuatiliaji cha Matumizi.',
@@ -355,10 +359,12 @@ search_btn: 'Tafuta',
     memory_details_label: 'تفاصيل الذكرى',
     save_diary_btn: 'احفظ المذكرة',
     update_entry_btn: 'تحديث الإدخال',
+    attach_file_title: 'إرفاق صورة أو مستند (الحد الأقصى 10 ميجابايت)',
     task_management_title: 'إدارة المهام.',
-view_all_attachments: 'عرض جميع المرفقات',
-search_tasks_placeholder: 'ابحث في المهام...',
-search_btn: 'بحث',
+    view_all_attachments: 'عرض جميع المرفقات',
+    search_tasks_placeholder: 'ابحث في المهام...',
+    search_btn: 'بحث',
+
     // Expense
     expense_tracker_title: 'متتبع المصاريف.',
     total_income_label: 'إجمالي الدخل',
@@ -447,16 +453,38 @@ search_btn: 'بحث',
   }
 };
 
+function getSavedLanguage() {
+  const saved = localStorage.getItem('diarySmartLang');
+  return saved && DIARY_TRANSLATIONS[saved] ? saved : null;
+}
+
+function setFirstLoginEnglishDefaultIfNeeded() {
+  const hasLoggedInBefore = localStorage.getItem('diarySmartFirstLoginDone') === 'true';
+  const existingLang = getSavedLanguage();
+
+  if (!hasLoggedInBefore) {
+    localStorage.setItem('diarySmartFirstLoginDone', 'true');
+    if (!existingLang) {
+      localStorage.setItem('diarySmartLang', 'en');
+      return 'en';
+    }
+  }
+
+  return existingLang;
+}
+
 function getAppLanguage() {
-  return localStorage.getItem('diarySmartLang') || 'en';
+  return getSavedLanguage();
 }
 
 function applyAppLanguage(lang) {
-  const activeLang = DIARY_TRANSLATIONS[lang] ? lang : 'en';
-  const dict = DIARY_TRANSLATIONS[activeLang];
+  const targetLang = lang || getSavedLanguage();
+  if (!targetLang || !DIARY_TRANSLATIONS[targetLang]) return;
 
-  localStorage.setItem('diarySmartLang', activeLang);
-  document.documentElement.lang = activeLang;
+  const dict = DIARY_TRANSLATIONS[targetLang];
+
+  localStorage.setItem('diarySmartLang', targetLang);
+  document.documentElement.lang = targetLang;
   document.documentElement.dir = dict.dir || 'ltr';
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -470,6 +498,13 @@ function applyAppLanguage(lang) {
     const key = el.getAttribute('data-i18n-placeholder');
     if (dict[key]) {
       el.placeholder = dict[key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (dict[key]) {
+      el.title = dict[key];
     }
   });
 
@@ -490,8 +525,8 @@ function applyAppLanguage(lang) {
   }
 
   const langSelect = document.getElementById('languageSelect');
-  if (langSelect && langSelect.value !== activeLang) {
-    langSelect.value = activeLang;
+  if (langSelect && langSelect.value !== targetLang) {
+    langSelect.value = targetLang;
   }
 }
 
@@ -620,7 +655,10 @@ function checkSmartNotifications(tasks) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  applyAppLanguage(getAppLanguage());
+  const savedLang = getAppLanguage();
+  if (savedLang) {
+    applyAppLanguage(savedLang);
+  }
 
   if (window.Notification && Notification.permission !== "granted") {
     Notification.requestPermission();
@@ -668,6 +706,10 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('userId', data.user.id || data.user._id);
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
+          const activeLangAfterLogin = setFirstLoginEnglishDefaultIfNeeded();
+          if (activeLangAfterLogin) {
+            applyAppLanguage(activeLangAfterLogin);
+          }
           await registerWebPushSubscription();
           window.location.replace('diary.html');
         } else {
@@ -918,7 +960,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      localStorage.clear();
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('username');
+      localStorage.removeItem('email');
       window.location.href = 'index.html';
     });
   }
@@ -1975,21 +2020,19 @@ const languageForm = document.getElementById('languageForm');
 const languageSelect = document.getElementById('languageSelect');
 
 if (languageSelect) {
-  languageSelect.value = getAppLanguage();
+  const currentLang = getSavedLanguage();
+  if (currentLang) {
+    languageSelect.value = currentLang;
+  }
 }
 
 if (languageForm && languageSelect) {
   languageForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const chosenLang = languageSelect.value;
+    localStorage.setItem('diarySmartFirstLoginDone', 'true');
     applyAppLanguage(chosenLang);
     const dict = DIARY_TRANSLATIONS[chosenLang] || DIARY_TRANSLATIONS.en;
     triggerAlert('success', dict.lang_updated_title, dict.lang_updated_msg);
   });
 }
-document.querySelectorAll('[data-i18n-title]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-title');
-    if (dict[key]) {
-      el.title = dict[key];
-    }
-  });
