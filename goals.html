@@ -15,7 +15,7 @@
       
       <!-- Top Navigation -->
       <header class="top-nav">
-        <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--brand-primary);">Goals Tracker.</h2>
+        <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--brand-primary);" data-i18n="goals_tracker_title">Goals Tracker.</h2>
         <div id="profileIcon" class="user-avatar" title="User Profile" style="cursor: pointer;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -28,7 +28,7 @@
       <main class="dashboard-content" style="max-width: 600px; margin: 20px auto; padding: 0 20px; font-family: 'Outfit', sans-serif;">
         
         <!-- Fomu Fupi ya Goal -->
-        <h2 id="goalFormHeading" style="color: #1e293b; margin-bottom: 15px; font-size: 1.3rem; font-weight: 700;">Set New Goal.</h2>
+        <h2 id="goalFormHeading" style="color: #1e293b; margin-bottom: 15px; font-size: 1.3rem; font-weight: 700;" data-i18n="set_new_goal_heading">Set New Goal.</h2>
         <div style="background: #fff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
           <form id="goalEntryForm">
             <input type="hidden" id="editGoalId" value="">
@@ -37,7 +37,7 @@
             <textarea id="goalDetailsInput" style="display: none;"></textarea>
             
             <div style="margin-bottom: 15px;">
-              <label for="goalTitleInput">Write Your Goal:</label>
+              <label for="goalTitleInput" data-i18n="write_your_goal_label">Write Your Goal:</label>
               <input type="text" id="goalTitleInput" required style="width: 100%; padding: 12px 15px; background: #fffdf5; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; box-sizing: border-box;">
             </div>
 
@@ -46,8 +46,8 @@
                 <input type="date" id="goalDateInput" style="width: 100%; padding: 11px 15px; background: #fffdf5; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none; box-sizing: border-box;">
               </div>
               <div style="display: flex; gap: 8px;">
-                <button type="submit" id="goalSubmitBtn" style="padding: 11px 20px; background: #d97706; color: white; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;">Save</button>
-                <button type="button" id="goalCancelEditBtn" style="display: none; padding: 11px 15px; background: #cbd5e1; color: #334155; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;">Cancel</button>
+                <button type="submit" id="goalSubmitBtn" style="padding: 11px 20px; background: #d97706; color: white; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;" data-i18n="save_btn">Save</button>
+                <button type="button" id="goalCancelEditBtn" style="display: none; padding: 11px 15px; background: #cbd5e1; color: #334155; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;" data-i18n="cancel_btn">Cancel</button>
               </div>
             </div>
           </form>
@@ -55,10 +55,10 @@
         
         <!-- Orodha ya Malengo Yaliyohifadhiwa -->
         <div style="margin-top: 30px;">
-          <h3 style="color: #1e293b; font-size: 1.1rem; margin-bottom: 12px;">Your Saved Goals</h3>
+          <h3 style="color: #1e293b; font-size: 1.1rem; margin-bottom: 12px;" data-i18n="your_saved_goals_heading">Your Saved Goals</h3>
           <div id="goalsListArea"></div>
         </div>
-          <h3 class="app-slogan">Your Life, Organized Smarter.</h3>
+          <h3 class="app-slogan" data-i18n="app_slogan">Your Life, Organized Smarter.</h3>
       </main>
     </div>
   </div>
@@ -71,7 +71,7 @@
         <line x1="9" y1="7" x2="15" y2="7"></line>
         <line x1="9" y1="11" x2="15" y2="11"></line>
       </svg>
-      <span>Diary</span>
+      <span data-i18n="nav_diary">Diary</span>
     </a>
 
     <a href="tasks.html" class="nav-item">
@@ -79,7 +79,7 @@
         <polyline points="9 11 12 14 22 4"></polyline>
         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
       </svg>
-      <span>Tasks</span>
+      <span data-i18n="nav_tasks">Tasks</span>
     </a>
 
     <a href="expense.html" class="nav-item">
@@ -88,7 +88,7 @@
         <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
         <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
       </svg>
-      <span>Expenses</span>
+      <span data-i18n="nav_expenses">Expenses</span>
     </a>
 
     <a href="goals.html" class="nav-item active">
@@ -97,7 +97,7 @@
         <circle cx="12" cy="12" r="6"></circle>
         <circle cx="12" cy="12" r="2"></circle>
       </svg>
-      <span>Goals</span>
+      <span data-i18n="nav_goals">Goals</span>
     </a>
 
     <a href="settings.html" class="nav-item">
@@ -105,7 +105,7 @@
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
       </svg>
-      <span>Settings</span>
+      <span data-i18n="nav_settings">Settings</span>
     </a>
   </nav>
 
@@ -113,7 +113,7 @@
   <div id="profileModal" class="custom-modal">
     <div class="modal-content profile-card">
       <div class="profile-header">
-        <h3>User Profile</h3>
+        <h3 data-i18n="user_profile_title">User Profile</h3>
         <button id="closeProfile" class="close-btn">&times;</button>
       </div>
       <div class="profile-body">
@@ -123,11 +123,11 @@
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
         </div>
-        <p><strong>Username:</strong> <span id="profileUsername">Loading...</span></p>
-        <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+        <p><strong data-i18n="username_label">Username:</strong> <span id="profileUsername" data-i18n="loading_text">Loading...</span></p>
+        <p><strong data-i18n="email_colon_label">Email:</strong> <span id="profileEmail" data-i18n="loading_text">Loading...</span></p>
       </div>
       <div class="profile-footer">
-        <button id="logoutBtn" class="logout-btn">Logout</button>
+        <button id="logoutBtn" class="logout-btn" data-i18n="logout_btn">Logout</button>
       </div>
     </div>
   </div>

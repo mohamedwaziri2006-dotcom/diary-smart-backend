@@ -4,6 +4,497 @@
 
 const API_BASE_URL = 'https://diary-smart-backend.onrender.com';
 
+const DIARY_TRANSLATIONS = {
+  en: {
+    dir: 'ltr',
+    app_slogan: 'Your Life, Organized Smarter.',
+    nav_diary: 'Diary',
+    nav_tasks: 'Tasks',
+    nav_expenses: 'Expenses',
+    nav_goals: 'Goals',
+    nav_settings: 'Settings',
+    user_profile_title: 'User Profile',
+    username_label: 'Username:',
+    email_colon_label: 'Email:',
+    loading_text: 'Loading...',
+    logout_btn: 'Logout',
+    alert_success_title: 'Success!',
+    alert_default_msg: 'Message goes here...',
+
+    // Settings
+    account_settings_title: 'Account Settings.',
+    profile_settings_heading: 'Profile Settings',
+    language_settings_heading: 'Language Settings',
+    name_label: 'Name',
+    email_label: 'Email',
+    password_label: 'Password',
+    confirm_password_label: 'Confirm Password',
+    language_label: 'Language',
+    save_changes_btn: 'Save Changes',
+    save_language_btn: 'Save Language',
+    lang_updated_title: 'Language Updated!',
+    lang_updated_msg: 'App language has been set to English.',
+    task_management_title: 'Task Management.',
+  view_all_attachments: 'View All Attachments',
+  search_tasks_placeholder: 'Search tasks...',
+  search_btn: 'Search',
+    // Diary
+    write_diary_title: "Write Today's Diary.",
+    entry_title_label: 'Entry Title',
+    date_label: 'Date',
+    mood_label: 'Mood',
+    mood_happy: 'Happy',
+    mood_productive: 'Productive',
+    mood_calm: 'Calm',
+    mood_tired: 'Tired',
+    priority_label: 'Task Priority',
+    priority_low: 'Low',
+    priority_medium: 'Medium',
+    priority_high: 'High',
+    due_date_optional_label: 'Due Date (Optional)',
+    task_progress_label: 'Task Progress:',
+    enable_smart_reminders: 'Enable Smart Reminders & Notifications',
+    reminder_category_label: 'Reminder Category',
+    cat_meeting_reminder: 'Meeting Reminder',
+    cat_birthday_reminder: 'Birthday Reminder',
+    cat_assignment_reminder: 'Assignment Reminder',
+    cat_general_notification: 'General Notification',
+    notification_date_label: 'Notification Date',
+    notification_time_label: 'Notification Time',
+    memory_details_label: 'Memory Details',
+    save_diary_btn: 'Keep a Diary',
+    update_entry_btn: 'Update Entry',
+
+    // Expense
+    expense_tracker_title: 'Expense Tracker.',
+    total_income_label: 'Total Income',
+    total_expenses_label: 'Total Expenses',
+    net_balance_label: 'Net Balance',
+    add_new_transaction_heading: 'Add New Transaction',
+    tx_type_label: 'Type',
+    tx_income: 'Income',
+    tx_expense: 'Expense',
+    tx_title_label: 'Title / Source',
+    tx_amount_label: 'Amount (Tsh)',
+    add_transaction_btn: 'Add Transaction',
+    monthly_report_heading: 'Monthly Report',
+    select_month_msg: 'Select a month to view summary.',
+    expense_vs_income_chart: 'Expense vs Income Chart',
+    transaction_history_heading: 'Transaction History',
+    no_transactions_msg: 'No transactions recorded yet.',
+
+    // Goals
+    goals_tracker_title: 'Goals Tracker.',
+    set_new_goal_heading: 'Set New Goal.',
+    write_your_goal_label: 'Write Your Goal:',
+    save_btn: 'Save',
+    cancel_btn: 'Cancel',
+    your_saved_goals_heading: 'Your Saved Goals',
+
+    // Calendar & Attachments
+    calendar_view_title: 'Calendar View.',
+    calendar_daily: 'Daily',
+    calendar_weekly: 'Weekly',
+    calendar_monthly: 'Monthly',
+    attachments_title: 'Attachments.',
+    back_to_diaries: 'Back to Diaries',
+    loading_files: 'Inapakia mafaili yako...',
+
+    // Reminders page
+    smart_reminders_heading: 'Smart Reminders.',
+    reminder_title_label: 'Kichwa cha Kikumbusho (Title)',
+    rem_title_placeholder: 'Mf. Mkutano wa mradi / Siku ya kuzaliwa ya Bro',
+    reminder_cat_label: 'Aina ya Kikumbusho (Category)',
+    reminder_date_label: 'Tarehe ya Tukio (Due Date)',
+    reminder_desc_label: 'Maelezo ya Ziada (Details)',
+    rem_desc_placeholder: 'Weka maelezo madogo...',
+    set_reminder_btn: 'Weka Kikumbusho',
+
+    // Auth pages
+    welcome_back_heading: 'Welcome Back',
+    email_address_label: 'Email Address',
+    remember_me_label: 'Remember me',
+    forgot_password_link: 'Forgot Password?',
+    sign_in_btn: 'Sign In',
+    dont_have_account_text: "Don't have an account?",
+    register_here_link: 'Register here',
+    create_account_heading: 'Create Account',
+    full_name_label: 'Full Name',
+    i_agree_to_the: 'I agree to the',
+    terms_and_conditions_link: 'Terms & Conditions',
+    create_account_btn: 'Create Account',
+    already_have_account_text: 'Already have an account?',
+    sign_in_link_short: 'Sign in',
+    terms_privacy_title: 'Terms & Privacy Policy',
+    terms_intro: 'Welcome to DIARY SMART. By creating an account, you agree to comply with and be bound by the following terms and privacy practices:',
+    terms_sec1_title: '1. Account Security',
+    terms_sec1_body: 'You are responsible for maintaining the confidentiality of your login credentials (email and password). Any activity performed under your account is your responsibility.',
+    terms_sec2_title: '2. Data Privacy & Confidentiality',
+    terms_sec2_body: 'Your personal diary entries, tasks, and goals are strictly private. We use secure encryption to process your data and will never sell or share your personal information with third parties.',
+    terms_sec3_title: '3. Acceptable Use',
+    terms_sec3_body: 'DIARY SMART is designed for personal record-keeping, task management, and goal tracking. Users agree not to misuse the platform, attempt unauthorized access, or disrupt system operations.',
+    terms_sec4_title: '4. Ownership & Control',
+    terms_sec4_body: 'You retain full ownership of all content you create on DIARY SMART. You have the right to edit, export, or delete your entries at any time.',
+    i_agree_btn: 'I AGREE',
+    reg_complete_title: 'Registration Complete!',
+    reg_complete_msg: 'Congratulations! Your account has been successfully created.',
+    forgot_password_heading: 'Forgot Password',
+    forgot_password_desc: "Enter your registered email and we'll send you a reset link.",
+    enter_email_placeholder: 'Enter your email',
+    send_reset_link_btn: 'Send Reset Link',
+    remember_password_text: 'Remember your password?',
+    sign_in_link: 'Sign In',
+    create_new_password_heading: 'Create New Password',
+    create_new_password_desc: 'Enter your new secure password below.',
+    new_password_label: 'New Password',
+    new_password_placeholder: 'Enter new password',
+    update_password_btn: 'Update Password',
+    back_to_sign_in_link: 'Back to Sign In'
+  },
+
+  sw: {
+    dir: 'ltr',
+    app_slogan: 'Maisha Yako, Yamepangwa kwa Ujanja Zaidi.',
+    nav_diary: 'Diary',
+    nav_tasks: 'Kazi',
+    nav_expenses: 'Matumizi',
+    nav_goals: 'Malengo',
+    nav_settings: 'Mipangilio',
+    user_profile_title: 'Wasifu wa Mtumiaji',
+    username_label: 'Jina la Mtumiaji:',
+    email_colon_label: 'Barua Pepe:',
+    loading_text: 'Inapakia...',
+    logout_btn: 'Toka',
+    alert_success_title: 'Imefanikiwa!',
+    alert_default_msg: 'Ujumbe wako hapa...',
+
+    // Settings
+    account_settings_title: 'Mipangilio ya Akaunti.',
+    profile_settings_heading: 'Mipangilio ya Wasifu',
+    language_settings_heading: 'Mipangilio ya Lugha',
+    name_label: 'Jina',
+    email_label: 'Barua Pepe',
+    password_label: 'Nenosiri',
+    confirm_password_label: 'Thibitisha Nenosiri',
+    language_label: 'Lugha',
+    save_changes_btn: 'Hifadhi Mabadiliko',
+    save_language_btn: 'Hifadhi Lugha',
+    lang_updated_title: 'Lugha Imebadilishwa!',
+    lang_updated_msg: 'Lugha ya programu sasa ni Kiswahili.',
+    task_management_title: 'Usimamizi wa Kazi.',
+view_all_attachments: 'Angalia Viambatisho Vyote',
+search_tasks_placeholder: 'Tafuta kazi...',
+search_btn: 'Tafuta',
+    // Diary
+    write_diary_title: 'Andika Diary ya Leo.',
+    entry_title_label: 'Kichwa cha Ingizo',
+    date_label: 'Tarehe',
+    mood_label: 'Hali ya Moyo',
+    mood_happy: 'Furaha',
+    mood_productive: 'Mwenye Tija',
+    mood_calm: 'Utulivu',
+    mood_tired: 'Uchovu',
+    priority_label: 'Kipaumbele cha Kazi',
+    priority_low: 'Chini',
+    priority_medium: 'Kati',
+    priority_high: 'Juu',
+    due_date_optional_label: 'Tarehe ya Kukamilisha (Si Lazima)',
+    task_progress_label: 'Maendeleo ya Kazi:',
+    enable_smart_reminders: 'Washa Vikumbusho na Arifa Mahiri',
+    reminder_category_label: 'Kundi la Kikumbusho',
+    cat_meeting_reminder: 'Kikumbusho cha Mkutano',
+    cat_birthday_reminder: 'Kikumbusho cha Siku ya Kuzaliwa',
+    cat_assignment_reminder: 'Kikumbusho cha Kazi/Zoezi',
+    cat_general_notification: 'Arifa ya Jumla',
+    notification_date_label: 'Tarehe ya Arifa',
+    notification_time_label: 'Muda wa Arifa',
+    memory_details_label: 'Maelezo ya Kumbukumbu',
+    save_diary_btn: 'Hifadhi Diary',
+    update_entry_btn: 'Sasisha Ingizo',
+
+    // Expense
+    expense_tracker_title: 'Kifuatiliaji cha Matumizi.',
+    total_income_label: 'Jumla ya Mapato',
+    total_expenses_label: 'Jumla ya Matumizi',
+    net_balance_label: 'Salio Halisi',
+    add_new_transaction_heading: 'Ongeza Muamala Mpya',
+    tx_type_label: 'Aina',
+    tx_income: 'Mapato',
+    tx_expense: 'Matumizi',
+    tx_title_label: 'Kichwa / Chanzo',
+    tx_amount_label: 'Kiasi (Tsh)',
+    add_transaction_btn: 'Ongeza Muamala',
+    monthly_report_heading: 'Ripoti ya Mwezi',
+    select_month_msg: 'Chagua mwezi kuona muhtasari.',
+    expense_vs_income_chart: 'Chati ya Matumizi vs Mapato',
+    transaction_history_heading: 'Historia ya Miamala',
+    no_transactions_msg: 'Hakuna miamala iliyorekodiwa bado.',
+
+    // Goals
+    goals_tracker_title: 'Kifuatiliaji cha Malengo.',
+    set_new_goal_heading: 'Weka Lengo Jipya.',
+    write_your_goal_label: 'Andika Lengo Lako:',
+    save_btn: 'Hifadhi',
+    cancel_btn: 'Ghairi',
+    your_saved_goals_heading: 'Malengo Yako Uliyohifadhi',
+
+    // Calendar & Attachments
+    calendar_view_title: 'Mwonekano wa Kalenda.',
+    calendar_daily: 'Kila Siku',
+    calendar_weekly: 'Kila Wiki',
+    calendar_monthly: 'Kila Mwezi',
+    attachments_title: 'Viambatisho.',
+    back_to_diaries: 'Rudi kwenye Diary',
+    loading_files: 'Inapakia mafaili yako...',
+
+    // Reminders page
+    smart_reminders_heading: 'Vikumbusho Mahiri.',
+    reminder_title_label: 'Kichwa cha Kikumbusho (Title)',
+    rem_title_placeholder: 'Mf. Mkutano wa mradi / Siku ya kuzaliwa ya Bro',
+    reminder_cat_label: 'Aina ya Kikumbusho (Category)',
+    reminder_date_label: 'Tarehe ya Tukio (Due Date)',
+    reminder_desc_label: 'Maelezo ya Ziada (Details)',
+    rem_desc_placeholder: 'Weka maelezo madogo...',
+    set_reminder_btn: 'Weka Kikumbusho',
+
+    // Auth pages
+    welcome_back_heading: 'Karibu Tena',
+    email_address_label: 'Barua Pepe',
+    remember_me_label: 'Nikumbuke',
+    forgot_password_link: 'Umesahau Nenosiri?',
+    sign_in_btn: 'Ingia',
+    dont_have_account_text: 'Huna akaunti?',
+    register_here_link: 'Jisajili hapa',
+    create_account_heading: 'Fungua Akaunti',
+    full_name_label: 'Jina Kamili',
+    i_agree_to_the: 'Ninakubaliana na',
+    terms_and_conditions_link: 'Sheria na Masharti',
+    create_account_btn: 'Fungua Akaunti',
+    already_have_account_text: 'Tayari una akaunti?',
+    sign_in_link_short: 'Ingia',
+    terms_privacy_title: 'Sheria na Sera ya Faragha',
+    terms_intro: 'Karibu DIARY SMART. Kwa kufungua akaunti, unakubali kufuata sheria na taratibu zifuatazo za faragha:',
+    terms_sec1_title: '1. Usalama wa Akaunti',
+    terms_sec1_body: 'Unawajibika kutunza usiri wa taarifa zako za kuingia (barua pepe na nenosiri). Shughuli yoyote inayofanyika kupitia akaunti yako ni jukumu lako.',
+    terms_sec2_title: '2. Faragha na Usiri wa Data',
+    terms_sec2_body: 'Kumbukumbu zako binafsi za diary, kazi, na malengo ni za siri kabisa. Tunatumia usimbaji fiche salama kuchakata data yako na hatutawahi kuuza au kushiriki taarifa zako na upande wa tatu.',
+    terms_sec3_title: '3. Matumizi Sahihi',
+    terms_sec3_body: 'DIARY SMART imeundwa kwa ajili ya utunzaji wa kumbukumbu binafsi, usimamizi wa kazi, na ufuatiliaji wa malengo. Watumiaji wanakubali kutotumia vibaya mfumo au kuvuruga uendeshaji wake.',
+    terms_sec4_title: '4. Umiliki na Udhibiti',
+    terms_sec4_body: 'Unabaki na umiliki kamili wa maudhui yote unayotengeneza kwenye DIARY SMART. Una haki ya kuhariri, kuhamisha, au kufuta maingizo yako wakati wowote.',
+    i_agree_btn: 'NINAKUBALI',
+    reg_complete_title: 'Usajili Umekamilika!',
+    reg_complete_msg: 'Hongera! Akaunti yako imefunguliwa kikamilifu.',
+    forgot_password_heading: 'Umesahau Nenosiri',
+    forgot_password_desc: 'Weka barua pepe yako iliyosajiliwa na tutakutumia kiungo cha kuweka upya nenosiri.',
+    enter_email_placeholder: 'Weka barua pepe yako',
+    send_reset_link_btn: 'Tuma Kiungo cha Kuweka Upya',
+    remember_password_text: 'Unakumbuka nenosiri lako?',
+    sign_in_link: 'Ingia',
+    create_new_password_heading: 'Tengeneza Nenosiri Jipya',
+    create_new_password_desc: 'Weka nenosiri lako jipya salama hapa chini.',
+    new_password_label: 'Nenosiri Jipya',
+    new_password_placeholder: 'Weka nenosiri jipya',
+    update_password_btn: 'Sasisha Nenosiri',
+    back_to_sign_in_link: 'Rudi Kuingia'
+  },
+
+  ar: {
+    dir: 'rtl',
+    app_slogan: 'حياتك، منظمة بذكاء أكبر.',
+    nav_diary: 'المذكرات',
+    nav_tasks: 'المهام',
+    nav_expenses: 'المصاريف',
+    nav_goals: 'الأهداف',
+    nav_settings: 'الإعدادات',
+    user_profile_title: 'الملف الشخصي',
+    username_label: 'اسم المستخدم:',
+    email_colon_label: 'البريد الإلكتروني:',
+    loading_text: 'جاري التحميل...',
+    logout_btn: 'تسجيل الخروج',
+    alert_success_title: 'نجاح!',
+    alert_default_msg: 'رسالتك هنا...',
+
+    // Settings
+    account_settings_title: 'إعدادات الحساب.',
+    profile_settings_heading: 'إعدادات الملف الشخصي',
+    language_settings_heading: 'إعدادات اللغة',
+    name_label: 'الاسم',
+    email_label: 'البريد الإلكتروني',
+    password_label: 'كلمة المرور',
+    confirm_password_label: 'تأكيد كلمة المرور',
+    language_label: 'اللغة',
+    save_changes_btn: 'حفظ التغييرات',
+    save_language_btn: 'حفظ اللغة',
+    lang_updated_title: 'تم تحديث اللغة!',
+    lang_updated_msg: 'تم تغيير لغة التطبيق إلى العربية.',
+
+    // Diary
+    write_diary_title: 'اكتب مذكرات اليوم.',
+    entry_title_label: 'عنوان الإدخال',
+    date_label: 'التاريخ',
+    mood_label: 'الحالة المزاجية',
+    mood_happy: 'سعيد',
+    mood_productive: 'منتج',
+    mood_calm: 'هادئ',
+    mood_tired: 'متعب',
+    priority_label: 'أولوية المهمة',
+    priority_low: 'منخفضة',
+    priority_medium: 'متوسطة',
+    priority_high: 'عالية',
+    due_date_optional_label: 'تاريخ الاستحقاق (اختياري)',
+    task_progress_label: 'تقدم المهمة:',
+    enable_smart_reminders: 'تفعيل التذكيرات والإشعارات الذكية',
+    reminder_category_label: 'فئة التذكير',
+    cat_meeting_reminder: 'تذكير اجتماع',
+    cat_birthday_reminder: 'تذكير عيد ميلاد',
+    cat_assignment_reminder: 'تذكير واجب/مهمة',
+    cat_general_notification: 'إشعار عام',
+    notification_date_label: 'تاريخ الإشعار',
+    notification_time_label: 'وقت الإشعار',
+    memory_details_label: 'تفاصيل الذكرى',
+    save_diary_btn: 'احفظ المذكرة',
+    update_entry_btn: 'تحديث الإدخال',
+    task_management_title: 'إدارة المهام.',
+view_all_attachments: 'عرض جميع المرفقات',
+search_tasks_placeholder: 'ابحث في المهام...',
+search_btn: 'بحث',
+    // Expense
+    expense_tracker_title: 'متتبع المصاريف.',
+    total_income_label: 'إجمالي الدخل',
+    total_expenses_label: 'إجمالي المصاريف',
+    net_balance_label: 'صافي الرصيد',
+    add_new_transaction_heading: 'إضافة معاملة جديدة',
+    tx_type_label: 'النوع',
+    tx_income: 'دخل',
+    tx_expense: 'مصروف',
+    tx_title_label: 'العنوان / المصدر',
+    tx_amount_label: 'المبلغ (Tsh)',
+    add_transaction_btn: 'إضافة معاملة',
+    monthly_report_heading: 'التقرير الشهري',
+    select_month_msg: 'اختر شهراً لعرض الملخص.',
+    expense_vs_income_chart: 'مخطط المصاريف مقابل الدخل',
+    transaction_history_heading: 'سجل المعاملات',
+    no_transactions_msg: 'لا توجد معاملات مسجلة بعد.',
+
+    // Goals
+    goals_tracker_title: 'متتبع الأهداف.',
+    set_new_goal_heading: 'حدد هدفاً جديداً.',
+    write_your_goal_label: 'اكتب هدفك:',
+    save_btn: 'حفظ',
+    cancel_btn: 'إلغاء',
+    your_saved_goals_heading: 'أهدافك المحفوظة',
+
+    // Calendar & Attachments
+    calendar_view_title: 'عرض التقويم.',
+    calendar_daily: 'يومي',
+    calendar_weekly: 'أسبوعي',
+    calendar_monthly: 'شهري',
+    attachments_title: 'المرفقات.',
+    back_to_diaries: 'العودة إلى المذكرات',
+    loading_files: 'جاري تحميل ملفاتك...',
+
+    // Reminders page
+    smart_reminders_heading: 'التذكيرات الذكية.',
+    reminder_title_label: 'عنوان التذكير',
+    rem_title_placeholder: 'مثال: اجتماع المشروع / عيد ميلاد الأخ',
+    reminder_cat_label: 'فئة التذكير',
+    reminder_date_label: 'تاريخ الحدث',
+    reminder_desc_label: 'تفاصيل إضافية',
+    rem_desc_placeholder: 'أدخل تفاصيل قصيرة...',
+    set_reminder_btn: 'تعيين التذكير',
+
+    // Auth pages
+    welcome_back_heading: 'مرحباً بعودتك',
+    email_address_label: 'البريد الإلكتروني',
+    remember_me_label: 'تذكرني',
+    forgot_password_link: 'هل نسيت كلمة المرور؟',
+    sign_in_btn: 'تسجيل الدخول',
+    dont_have_account_text: 'ليس لديك حساب؟',
+    register_here_link: 'سجل هنا',
+    create_account_heading: 'إنشاء حساب',
+    full_name_label: 'الاسم الكامل',
+    i_agree_to_the: 'أوافق على',
+    terms_and_conditions_link: 'الشروط والأحكام',
+    create_account_btn: 'إنشاء حساب',
+    already_have_account_text: 'هل لديك حساب بالفعل؟',
+    sign_in_link_short: 'تسجيل الدخول',
+    terms_privacy_title: 'الشروط وسياسة الخصوصية',
+    terms_intro: 'مرحباً بك في DIARY SMART. بإنشاء حساب، فإنك توافق على الالتزام بالشروط وممارسات الخصوصية التالية:',
+    terms_sec1_title: '1. أمان الحساب',
+    terms_sec1_body: 'أنت مسؤول عن الحفاظ على سرية بيانات تسجيل الدخول الخاصة بك (البريد الإلكتروني وكلمة المرور). أي نشاط يتم تحت حسابك هو مسؤوليتك.',
+    terms_sec2_title: '2. خصوصية البيانات وسريتها',
+    terms_sec2_body: 'مذكراتك ومهامك وأهدافك الشخصية خاصة تماماً. نستخدم تشفيراً آمناً لمعالجة بياناتك ولن نبيع أو نشارك معلوماتك الشخصية مع أطراف ثالثة أبداً.',
+    terms_sec3_title: '3. الاستخدام المقبول',
+    terms_sec3_body: 'تم تصميم DIARY SMART لحفظ السجلات الشخصية وإدارة المهام وتتبع الأهداف. يوافق المستخدمون على عدم إساءة استخدام المنصة أو تعطيل عمليات النظام.',
+    terms_sec4_title: '4. الملكية والتحكم',
+    terms_sec4_body: 'تحتفظ بالملكية الكاملة لجميع المحتويات التي تنشئها على DIARY SMART. ولك الحق في تعديل أو تصدير أو حذف إدخالاتك في أي وقت.',
+    i_agree_btn: 'أوافق',
+    reg_complete_title: 'اكتمل التسجيل!',
+    reg_complete_msg: 'تهانينا! تم إنشاء حسابك بنجاح.',
+    forgot_password_heading: 'نسيت كلمة المرور',
+    forgot_password_desc: 'أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة التعيين.',
+    enter_email_placeholder: 'أدخل بريدك الإلكتروني',
+    send_reset_link_btn: 'إرسال رابط إعادة التعيين',
+    remember_password_text: 'هل تتذكر كلمة المرور؟',
+    sign_in_link: 'تسجيل الدخول',
+    create_new_password_heading: 'إنشاء كلمة مرور جديدة',
+    create_new_password_desc: 'أدخل كلمة المرور الجديدة والآمنة أدناه.',
+    new_password_label: 'كلمة المرور الجديدة',
+    new_password_placeholder: 'أدخل كلمة المرور الجديدة',
+    update_password_btn: 'تحديث كلمة المرور',
+    back_to_sign_in_link: 'العودة إلى تسجيل الدخول'
+  }
+};
+
+function getAppLanguage() {
+  return localStorage.getItem('diarySmartLang') || 'en';
+}
+
+function applyAppLanguage(lang) {
+  const activeLang = DIARY_TRANSLATIONS[lang] ? lang : 'en';
+  const dict = DIARY_TRANSLATIONS[activeLang];
+
+  localStorage.setItem('diarySmartLang', activeLang);
+  document.documentElement.lang = activeLang;
+  document.documentElement.dir = dict.dir || 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) {
+      el.placeholder = dict[key];
+    }
+  });
+
+  const pageTitle = document.querySelector('.page-title');
+  if (pageTitle && window.location.pathname.includes('diary.html')) {
+    pageTitle.textContent = dict.write_diary_title;
+  }
+
+  const diarySubmitBtn = document.querySelector('#diaryForm button[type="submit"]');
+  if (diarySubmitBtn && !diarySubmitBtn.disabled) {
+    const isEditing = Boolean(localStorage.getItem('editId'));
+    diarySubmitBtn.textContent = isEditing ? dict.update_entry_btn : dict.save_diary_btn;
+  }
+
+  const saveChangesBtn = document.getElementById('saveChangesBtn');
+  if (saveChangesBtn && !saveChangesBtn.disabled) {
+    saveChangesBtn.textContent = dict.save_changes_btn;
+  }
+
+  const langSelect = document.getElementById('languageSelect');
+  if (langSelect && langSelect.value !== activeLang) {
+    langSelect.value = activeLang;
+  }
+}
+
 function buildReminderIso(reminderDate, reminderTime) {
   if (!reminderDate) return '';
   if (String(reminderDate).includes('T')) {
@@ -129,8 +620,14 @@ function checkSmartNotifications(tasks) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyAppLanguage(getAppLanguage());
+
   if (window.Notification && Notification.permission !== "granted") {
     Notification.requestPermission();
+  }
+
+  if (localStorage.getItem('token')) {
+    registerWebPushSubscription();
   }
 
   // Login Form Management
@@ -171,6 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem('userId', data.user.id || data.user._id);
           localStorage.setItem('username', data.user.username);
           localStorage.setItem('email', data.user.email || email);
+          await registerWebPushSubscription();
           window.location.replace('diary.html');
         } else {
           triggerAlert('error', 'Login Failed!', data.msg || data.message || 'Invalid credentials.');
@@ -1431,6 +1929,7 @@ if (window.location.pathname.includes('register.html') || document.getElementByI
     });
   }
 }
+
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -1470,4 +1969,21 @@ async function registerWebPushSubscription() {
   } catch (err) {
     console.warn('Web push subscription setup warning:', err);
   }
+}
+
+const languageForm = document.getElementById('languageForm');
+const languageSelect = document.getElementById('languageSelect');
+
+if (languageSelect) {
+  languageSelect.value = getAppLanguage();
+}
+
+if (languageForm && languageSelect) {
+  languageForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const chosenLang = languageSelect.value;
+    applyAppLanguage(chosenLang);
+    const dict = DIARY_TRANSLATIONS[chosenLang] || DIARY_TRANSLATIONS.en;
+    triggerAlert('success', dict.lang_updated_title, dict.lang_updated_msg);
+  });
 }

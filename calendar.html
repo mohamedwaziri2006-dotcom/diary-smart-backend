@@ -18,7 +18,7 @@
       <!-- Top Header Nav -->
       <header class="top-nav">
         <div>
-          <h2 class="page-title">Calendar View.</h2>
+          <h2 class="page-title" data-i18n="calendar_view_title">Calendar View.</h2>
         </div>
         <div id="profileIcon" class="user-avatar" title="User Profile">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="profile-svg-icon">
@@ -36,20 +36,20 @@
           <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; flex-wrap: wrap; gap: 15px;">
             <div style="display: flex; gap: 8px;">
               <button id="dailyViewBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9rem;">
-                <i class="fa-solid fa-calendar-day"></i> Daily
+                <i class="fa-solid fa-calendar-day"></i> <span data-i18n="calendar_daily">Daily</span>
               </button>
               <button id="weeklyViewBtn" class="btn" style="padding: 8px 16px; font-size: 0.9rem; background: #f1f5f9; color: #475569; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                <i class="fa-solid fa-calendar-week"></i> Weekly
+                <i class="fa-solid fa-calendar-week"></i> <span data-i18n="calendar_weekly">Weekly</span>
               </button>
               <button id="monthlyViewBtn" class="btn" style="padding: 8px 16px; font-size: 0.9rem; background: #f1f5f9; color: #475569; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
-                <i class="fa-solid fa-calendar"></i> Monthly
+                <i class="fa-solid fa-calendar"></i> <span data-i18n="calendar_monthly">Monthly</span>
               </button>
             </div>
 
             <!-- Date Navigator -->
             <div style="display: flex; align-items: center; gap: 12px;">
               <button id="prevDateBtn" style="background: #f1f5f9; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;"><i class="fa-solid fa-chevron-left"></i></button>
-              <span id="currentDateDisplay" style="font-weight: 600; color: #1e293b; font-size: 1rem;">Loading...</span>
+              <span id="currentDateDisplay" style="font-weight: 600; color: #1e293b; font-size: 1rem;" data-i18n="loading_text">Loading...</span>
               <button id="nextDateBtn" style="background: #f1f5f9; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
           </div>
@@ -94,7 +94,7 @@
     <a href="settings.html" class="nav-item">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
       </svg>
     </a>
   </nav>
@@ -103,7 +103,7 @@
   <div id="profileModal" class="custom-modal">
     <div class="modal-content profile-card">
       <div class="profile-header">
-        <h3>User Profile</h3>
+        <h3 data-i18n="user_profile_title">User Profile</h3>
         <button id="closeProfile" class="close-btn">&times;</button>
       </div>
       <div class="profile-body">
@@ -113,11 +113,11 @@
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
         </div>
-        <p><strong>Username:</strong> <span id="profileUsername">Loading...</span></p>
-        <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+        <p><strong data-i18n="username_label">Username:</strong> <span id="profileUsername" data-i18n="loading_text">Loading...</span></p>
+        <p><strong data-i18n="email_colon_label">Email:</strong> <span id="profileEmail" data-i18n="loading_text">Loading...</span></p>
       </div>
       <div class="profile-footer">
-        <button id="logoutBtn" class="logout-btn">Logout</button>
+        <button id="logoutBtn" class="logout-btn" data-i18n="logout_btn">Logout</button>
       </div>
     </div>
   </div>
@@ -126,8 +126,8 @@
   <div id="alertModal" class="modal-overlay">
     <div class="modal-card alert-card">
       <div id="statusIcon" class="status-icon-wrapper success"></div>
-      <h3 id="alertTitle" class="alert-title">Success!</h3>
-      <p id="alertMessage" class="alert-message">Message goes here...</p>
+      <h3 id="alertTitle" class="alert-title" data-i18n="alert_success_title">Success!</h3>
+      <p id="alertMessage" class="alert-message" data-i18n="alert_default_msg">Message goes here...</p>
     </div>
   </div>
 
