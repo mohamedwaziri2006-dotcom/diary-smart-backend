@@ -4,7 +4,7 @@
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
 
-const CACHE_NAME = 'diary-smart-v3';
+const CACHE_NAME = 'diary-smart-v4';
 const offlineFallbackPage = "index.html";
 
 const assetsToCache = [
@@ -105,6 +105,49 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return cachedResponse || fetch(event.request);
+    })
+  );
+});
+
+// 5. Kupokea Web Push Notification na kuonyesha aina ya reminder tu
+self.addEventListener('push', (event) => {
+  let data = { title: 'Diary Smart', body: 'General Notification', url: '/tasks.html' };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      data = { ...data, ...parsed };
+    } catch (e) {
+      data.body = event.data.text() || data.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url: data.url || '/tasks.html' }
+    })
+  );
+});
+
+// 6. Kufungua ukurasa wa Diary Smart mtumiaji akigusa notification
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/tasks.html';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
     })
   );
 });

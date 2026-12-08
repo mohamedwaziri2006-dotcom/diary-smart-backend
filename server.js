@@ -12,25 +12,31 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cors());
 
-// 2. Kuagiza Routes zote (Njia za Auth, Diary, na Goals)
+// 2. Kuagiza Routes zote (Njia za Auth, Diary, Goals, na Push)
 const authRoutes = require('./routes/auth');
 const diaryRoutes = require('./routes/diaryRoutes');
 const goalsRoutes = require('./routes/goals');
+const pushRoutes = require('./routes/pushRoutes');
+const { startReminderScheduler } = require('./services/reminderScheduler');
 
 // 3. Ruhusu mafaili maalum ya static yatoshee moja kwa moja bila kupitia index.html
 app.use(express.static(path.join(__dirname), {
   index: false // Inazuia server kutoa index.html kiotomatiki kama ikishindwa kupata faili fulani
 }));
 
-// 4. Kuunganisha Database ya MongoDB Atlas
+// 4. Kuunganisha Database ya MongoDB Atlas na kuanzisha Reminder Scheduler
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Database ya MongoDB imejiunga kikamilifu!'))
+  .then(() => {
+    console.log('✅ Database ya MongoDB imejiunga kikamilifu!');
+    startReminderScheduler(60000);
+  })
   .catch((err) => console.error('❌ Tatizo la kuunganisha Database:', err));
 
 // 5. Njia za API (API Endpoints)
 app.use('/api/auth', authRoutes);
 app.use('/api/diary', diaryRoutes);
 app.use('/api/goals', goalsRoutes);
+app.use('/api/push', pushRoutes);
 
 // Test Route ya API
 app.get('/api/status', (req, res) => {

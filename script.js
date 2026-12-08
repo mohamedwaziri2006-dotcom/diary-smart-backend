@@ -4,6 +4,17 @@
 
 const API_BASE_URL = 'https://diary-smart-backend.onrender.com';
 
+function buildReminderIso(reminderDate, reminderTime) {
+  if (!reminderDate) return '';
+  if (String(reminderDate).includes('T')) {
+    const parsed = new Date(reminderDate);
+    return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+  }
+  const timePart = reminderTime && String(reminderTime).trim() ? String(reminderTime).trim() : '00:00';
+  const combined = new Date(`${reminderDate}T${timePart}`);
+  return Number.isNaN(combined.getTime()) ? '' : combined.toISOString();
+}
+
 function triggerAlert(type, title, message, redirectUrl = null) {
   const alertModal = document.getElementById('alertModal');
   const alertTitle = document.getElementById('alertTitle');
@@ -66,7 +77,7 @@ async function deleteDiary(id) {
   }
 }
 
-function editDiary(id, title, date, mood, details, priority = 'Medium', dueDate = '', progress = 0, isReminder = false, reminderType = 'None', reminderDate = '') {
+function editDiary(id, title, date, mood, details, priority = 'Medium', dueDate = '', progress = 0, isReminder = false, reminderType = 'None', reminderDate = '', reminderTime = '') {
   localStorage.setItem('editId', id);
   localStorage.setItem('editTitle', title);
   localStorage.setItem('editDate', date);
@@ -78,21 +89,37 @@ function editDiary(id, title, date, mood, details, priority = 'Medium', dueDate 
   localStorage.setItem('editIsReminder', isReminder);
   localStorage.setItem('editReminderType', reminderType);
   localStorage.setItem('editReminderDate', reminderDate);
+  localStorage.setItem('editReminderTime', reminderTime || '');
 
   window.location.href = 'diary.html';
 }
 
 function checkSmartNotifications(tasks) {
   if (!tasks || !Array.isArray(tasks)) return;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
 
   tasks.forEach(task => {
     if (task.isReminder && task.reminderDate) {
       const remDateStr = task.reminderDate.split('T')[0];
-      if (remDateStr === todayStr) {
+      const categoryLabel = task.reminderType || task.category || 'General Notification';
+      const remindAtIso = task.remindAt || buildReminderIso(remDateStr, task.reminderTime);
+
+      if (remindAtIso) {
+        const targetTime = new Date(remindAtIso);
+        const diffMinutes = (now - targetTime) / (1000 * 60);
+        if (diffMinutes >= 0 && diffMinutes <= 5) {
+          if (window.Notification && Notification.permission === "granted") {
+            new Notification('Diary Smart', {
+              body: categoryLabel,
+              icon: 'icon-192.png'
+            });
+          }
+        }
+      } else if (remDateStr === todayStr) {
         if (window.Notification && Notification.permission === "granted") {
-          new Notification(`Smart Reminder: ${task.reminderType}`, {
-            body: `Today: ${task.title}`,
+          new Notification('Diary Smart', {
+            body: categoryLabel,
             icon: 'icon-192.png'
           });
         }
@@ -193,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isReminderField = document.getElementById('isReminder');
       const reminderTypeField = document.getElementById('reminderType');
       const reminderDateField = document.getElementById('reminderDate');
+      const reminderTimeField = document.getElementById('reminderTime');
       const reminderBox = document.getElementById('reminderSettingsBox');
 
       if (titleField) titleField.value = localStorage.getItem('editTitle') || '';
@@ -211,8 +239,9 @@ document.addEventListener('DOMContentLoaded', () => {
         isReminderField.checked = isRem;
         if (reminderBox) reminderBox.style.display = isRem ? 'flex' : 'none';
       }
-      if (reminderTypeField) reminderTypeField.value = localStorage.getItem('editReminderType') || 'General';
+      if (reminderTypeField) reminderTypeField.value = localStorage.getItem('editReminderType') || 'General Notification';
       if (reminderDateField) reminderDateField.value = localStorage.getItem('editReminderDate') ? localStorage.getItem('editReminderDate').split('T')[0] : '';
+      if (reminderTimeField) reminderTimeField.value = localStorage.getItem('editReminderTime') || '';
 
       const submitBtn = diaryForm.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.textContent = 'Update Entry';
@@ -233,6 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isReminderInput = document.getElementById('isReminder');
       const reminderTypeInput = document.getElementById('reminderType');
       const reminderDateInput = document.getElementById('reminderDate');
+      const reminderTimeInput = document.getElementById('reminderTime');
       const diarySubmitBtn = diaryForm.querySelector('button[type="submit"]');
 
       const title = titleInput ? titleInput.value.trim() : '';
@@ -244,8 +274,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const progress = progressInput ? progressInput.value : 0;
       
       const isReminder = isReminderInput ? isReminderInput.checked : false;
-      const reminderType = reminderTypeInput ? reminderTypeInput.value : 'General';
+      const reminderType = reminderTypeInput ? reminderTypeInput.value : 'General Notification';
       const reminderDate = reminderDateInput ? reminderDateInput.value : '';
+      const reminderTime = reminderTimeInput ? reminderTimeInput.value : '';
+      const remindAt = isReminder && reminderDate ? buildReminderIso(reminderDate, reminderTime) : '';
 
       const userId = localStorage.getItem('userId');
       const token = localStorage.getItem('token');
@@ -257,6 +289,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!title || !details) {
         triggerAlert('error', 'Validation Error', 'Please fill in both title and memory details.');
+        return;
+      }
+
+      if (isReminder && !reminderDate) {
+        triggerAlert('error', 'Reminder Error', 'Please select a notification date.');
         return;
       }
 
@@ -284,6 +321,10 @@ document.addEventListener('DOMContentLoaded', () => {
         formData.append('isReminder', isReminder);
         formData.append('reminderType', reminderType);
         formData.append('reminderDate', reminderDate);
+        formData.append('reminderTime', reminderTime);
+        if (remindAt) {
+          formData.append('remindAt', remindAt);
+        }
 
         if (fileInput && fileInput.files[0]) {
           formData.append('file', fileInput.files[0]);
@@ -306,6 +347,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (response.ok) {
+          if (isReminder && reminderDate) {
+            try {
+              await fetch(`${API_BASE_URL}/api/reminders/add`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({
+                  title: title || reminderType,
+                  category: reminderType,
+                  reminderDate,
+                  reminderTime: reminderTime || '00:00',
+                  remindAt: remindAt || undefined
+                })
+              });
+            } catch (remErr) {
+              console.warn('Reminder sync warning:', remErr);
+            }
+          }
+
           localStorage.removeItem('editId');
           localStorage.removeItem('editTitle');
           localStorage.removeItem('editDate');
@@ -317,6 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
           localStorage.removeItem('editIsReminder');
           localStorage.removeItem('editReminderType');
           localStorage.removeItem('editReminderDate');
+          localStorage.removeItem('editReminderTime');
 
           triggerAlert('success', 'Saved!', 'Your diary has been saved successfully!', 'tasks.html');
         } else {
@@ -445,13 +508,14 @@ if (window.location.pathname.includes('tasks.html')) {
     let reminderBadge = '';
     if (task.isReminder && task.reminderType) {
       let badgeBg = '#fef3c7; color: #b56722;';
-      if (task.reminderType === 'Birthday') badgeBg = '#fce7f3; color: #db2777;';
-      if (task.reminderType === 'Meeting') badgeBg = '#e0e7ff; color: #4f46e5;';
-      if (task.reminderType === 'Assignment') badgeBg = '#ccfbf1; color: #0d9488;';
+      if (task.reminderType === 'Birthday' || task.reminderType === 'Birthday Reminder') badgeBg = '#fce7f3; color: #db2777;';
+      if (task.reminderType === 'Meeting' || task.reminderType === 'Meeting Reminder') badgeBg = '#e0e7ff; color: #4f46e5;';
+      if (task.reminderType === 'Assignment' || task.reminderType === 'Assignment Reminder') badgeBg = '#ccfbf1; color: #0d9488;';
 
+      const timeSuffix = task.reminderTime ? ` • ${task.reminderTime}` : '';
       reminderBadge = `
         <span style="font-size: 0.7rem; background: ${badgeBg} padding: 3px 6px; border-radius: 6px; font-weight: 700;">
-          🔔 ${task.reminderType}
+          🔔 ${task.reminderType}${timeSuffix}
         </span>
       `;
     }
@@ -495,7 +559,7 @@ if (window.location.pathname.includes('tasks.html')) {
         </div>
         
         <div style="display: flex; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
-          <button onclick="editDiary('${task._id}', '${task.title}', '${task.date}', '${task.mood}', '${(task.details || task.content || '').replace(/'/g, "\\'")}', '${task.priority}', '${task.dueDate}', ${task.progress}, ${task.isReminder}, '${task.reminderType}', '${task.reminderDate}')" style="flex: 1; padding: 6px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
+          <button onclick="editDiary('${task._id}', '${task.title}', '${task.date}', '${task.mood}', '${(task.details || task.content || '').replace(/'/g, "\\'")}', '${task.priority}', '${task.dueDate}', ${task.progress}, ${task.isReminder}, '${task.reminderType}', '${task.reminderDate}', '${task.reminderTime || ''}')" style="flex: 1; padding: 6px; background: #b56722; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Update</button>
           <button onclick="deleteDiary('${task._id}')" style="flex: 1; padding: 6px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;">Delete</button>
         </div>
       </div>
@@ -1254,6 +1318,7 @@ if (window.location.pathname.includes('reset-password.html') || document.getElem
     });
   }
 }
+
 /* ==========================================================================
    REGISTRATION & TERMS MODAL LOGIC (register.html)
    ========================================================================== */
@@ -1364,5 +1429,45 @@ if (window.location.pathname.includes('register.html') || document.getElementByI
         }
       }
     });
+  }
+}
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+}
+
+async function registerWebPushSubscription() {
+  const token = localStorage.getItem('token');
+  if (!token || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (!window.Notification || Notification.permission !== 'granted') return;
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const keyRes = await fetch(`${API_BASE_URL}/api/push/vapid-public-key`);
+    if (!keyRes.ok) return;
+
+    const { publicKey } = await keyRes.json();
+    if (!publicKey) return;
+
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      });
+    }
+
+    await fetch(`${API_BASE_URL}/api/push/subscribe`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ subscription })
+    });
+  } catch (err) {
+    console.warn('Web push subscription setup warning:', err);
   }
 }

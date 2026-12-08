@@ -92,16 +92,23 @@
                   <div class="form-group" style="margin-bottom: 0;">
                     <label for="reminderType" style="font-size: 0.85rem;">Reminder Category</label>
                     <select id="reminderType" class="form-input">
-                      <option value="Meeting"><i class="fa-solid fa-calendar-days"></i> Meeting Reminder</option>
-                      <option value="Birthday"><i class="fa-solid fa-cake-candles"></i> Birthday Reminder</option>
-                      <option value="Assignment"><i class="fa-solid fa-book"></i> Assignment Reminder</option>
-                      <option value="General"><i class="fa-solid fa-bell"></i> General Notification</option>
+                      <option value="Meeting Reminder">Meeting Reminder</option>
+                      <option value="Birthday Reminder">Birthday Reminder</option>
+                      <option value="Assignment Reminder">Assignment Reminder</option>
+                      <option value="General Notification">General Notification</option>
                     </select>
                   </div>
 
-                  <div class="form-group" style="margin-bottom: 0;">
-                    <label for="reminderDate" style="font-size: 0.85rem;">Notification Date</label>
-                    <input type="date" id="reminderDate" class="form-input">
+                  <div class="form-row" style="gap: 12px;">
+                    <div class="form-group flex-1" style="margin-bottom: 0;">
+                      <label for="reminderDate" style="font-size: 0.85rem;">Notification Date</label>
+                      <input type="date" id="reminderDate" class="form-input">
+                    </div>
+
+                    <div class="form-group flex-1" style="margin-bottom: 0;">
+                      <label for="reminderTime" style="font-size: 0.85rem;">Notification Time</label>
+                      <input type="time" id="reminderTime" class="form-input">
+                    </div>
                   </div>
                 </div>
               </div>
