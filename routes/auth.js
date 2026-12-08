@@ -3,7 +3,6 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 const User = require('../models/User');
 
 // --- 1. MIDDLEWARE YA KUHAKIKI TOKEN (VERIFY TOKEN) ---
@@ -148,35 +147,50 @@ router.post('/forgot-password', async (req, res) => {
     user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; 
     await user.save();
 
-    // Usanidi sahihi unaoruhusiwa na Render (Port 465 na secure true)
-    const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
+    if (!process.env.BREVO_API_KEY) {
+      throw new Error('BREVO_API_KEY is not configured in environment variables');
+    }
 
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || 'noreply@diarysmartapp.com';
+    const senderName = process.env.BREVO_SENDER_NAME || 'Diary Smart';
     const resetUrl = `https://www.diarysmartapp.com/reset-password.html?token=${resetToken}`;
 
-    const mailOptions = {
-      from: '"Diary Smart Support" <no-reply@diarysmartapp.com>',
-      to: user.email,
-      subject: 'Password Reset Request - Diary Smart',
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
-          <h2 style="color: #b56722;">Diary Smart Password Reset</h2>
-          <p>Hello <b>${user.username}</b>,</p>
-          <p>You requested a password reset for your Diary Smart account. Click the button below to reset your password:</p>
-          <a href="${resetUrl}" style="display: inline-block; padding: 12px 20px; background: #b56722; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 15px 0;">Reset Password</a>
-          <p>If you didn't request this, please ignore this email. This link will expire in 15 minutes.</p>
-        </div>
-      `
-    };
+    const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': process.env.BREVO_API_KEY
+      },
+      body: JSON.stringify({
+        sender: {
+          name: senderName,
+          email: senderEmail
+        },
+        to: [
+          {
+            email: user.email,
+            name: user.username || undefined
+          }
+        ],
+        subject: 'Password Reset Request - Diary Smart',
+        htmlContent: `
+          <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+            <h2 style="color: #b56722;">Diary Smart Password Reset</h2>
+            <p>Hello <b>${user.username}</b>,</p>
+            <p>You requested a password reset for your Diary Smart account. Click the button below to reset your password:</p>
+            <a href="${resetUrl}" style="display: inline-block; padding: 12px 20px; background: #b56722; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 15px 0;">Reset Password</a>
+            <p>If you didn't request this, please ignore this email. This link will expire in 15 minutes.</p>
+          </div>
+        `
+      })
+    });
 
-    await transporter.sendMail(mailOptions);
+    if (!brevoResponse.ok) {
+      const brevoErrorText = await brevoResponse.text();
+      throw new Error(`Brevo API error (${brevoResponse.status}): ${brevoErrorText}`);
+    }
+
     res.json({ message: 'Password reset instructions have been sent to your email.' });
 
   } catch (error) {
