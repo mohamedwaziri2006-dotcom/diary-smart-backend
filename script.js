@@ -1987,3 +1987,9 @@ if (languageForm && languageSelect) {
     triggerAlert('success', dict.lang_updated_title, dict.lang_updated_msg);
   });
 }
+document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (dict[key]) {
+      el.title = dict[key];
+    }
+  });
