@@ -2036,3 +2036,190 @@ if (languageForm && languageSelect) {
     triggerAlert('success', dict.lang_updated_title, dict.lang_updated_msg);
   });
 }
+(function () {
+  const CURRENCY_KEY = 'diarySmartCurrency';
+  const TX_KEY = 'diarySmartTransactions';
+
+  const txCurrencySelect = document.getElementById('txCurrency');
+  const txCurrencyBadge = document.getElementById('txCurrencyBadge');
+  const txForm = document.getElementById('transactionForm');
+  const txTypeEl = document.getElementById('txType');
+  const txTitleEl = document.getElementById('txTitle');
+  const txAmountEl = document.getElementById('txAmount');
+  const txDateEl = document.getElementById('txDate');
+  const reportMonthFilterEl = document.getElementById('reportMonthFilter');
+  const transactionsListContainer = document.getElementById('transactionsListContainer');
+
+  function getActiveCurrency() {
+    const saved = localStorage.getItem(CURRENCY_KEY);
+    if (saved && txCurrencySelect && [...txCurrencySelect.options].some((o) => o.value === saved)) {
+      return saved;
+    }
+    return (txCurrencySelect && txCurrencySelect.value) || 'USD';
+  }
+
+  function syncCurrencyBadge() {
+    if (!txCurrencySelect || !txCurrencyBadge) return;
+    const opt = txCurrencySelect.options[txCurrencySelect.selectedIndex];
+    const symbol = (opt && opt.getAttribute('data-symbol')) || txCurrencySelect.value;
+    txCurrencyBadge.textContent = symbol;
+  }
+
+  function formatCurrencyValue(amount, currencyCode) {
+    const num = Number(amount) || 0;
+    const code = (currencyCode || getActiveCurrency()).toUpperCase();
+    if (code === 'TZS') {
+      return `Tsh ${num.toLocaleString()}`;
+    }
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: code,
+        maximumFractionDigits: code === 'JPY' ? 0 : 2
+      }).format(num);
+    } catch (err) {
+      return `${code} ${num.toLocaleString()}`;
+    }
+  }
+
+  function refreshExpenseDisplays() {
+    const activeCurrency = getActiveCurrency();
+    const transactions = JSON.parse(localStorage.getItem(TX_KEY)) || [];
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+    transactions.forEach((t) => {
+      if (t.type === 'income') totalIncome += Number(t.amount) || 0;
+      else if (t.type === 'expense') totalExpense += Number(t.amount) || 0;
+    });
+
+    const netBalance = totalIncome - totalExpense;
+    const totalIncomeDisplay = document.getElementById('totalIncomeDisplay');
+    const totalExpenseDisplay = document.getElementById('totalExpenseDisplay');
+    const netBalanceDisplay = document.getElementById('netBalanceDisplay');
+    const monthlyReportDetails = document.getElementById('monthlyReportDetails');
+
+    if (totalIncomeDisplay) totalIncomeDisplay.textContent = formatCurrencyValue(totalIncome, activeCurrency);
+    if (totalExpenseDisplay) totalExpenseDisplay.textContent = formatCurrencyValue(totalExpense, activeCurrency);
+    if (netBalanceDisplay) {
+      netBalanceDisplay.textContent = formatCurrencyValue(netBalance, activeCurrency);
+      netBalanceDisplay.classList.remove('expense-income-text', 'expense-expense-text', 'expense-balance-text');
+      netBalanceDisplay.classList.add(netBalance >= 0 ? 'expense-income-text' : 'expense-expense-text');
+    }
+
+    if (transactionsListContainer && transactions.length > 0) {
+      transactionsListContainer.innerHTML = transactions.slice().reverse().map((t) => {
+        const itemCurrency = t.currency || activeCurrency;
+        const sign = t.type === 'income' ? '+' : '-';
+        const amountClass = t.type === 'income' ? 'expense-income-text' : 'expense-expense-text';
+        const safeId = String(t.id || '').replace(/"/g, '&quot;');
+        const safeTitle = String(t.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeDate = String(t.date || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        return `
+          <div class="expense-tx-item">
+            <div>
+              <strong class="expense-tx-title">${safeTitle}</strong>
+              <span class="expense-tx-meta">📅 ${safeDate} • ${itemCurrency}</span>
+            </div>
+            <div class="expense-tx-actions">
+              <span class="expense-tx-amount ${amountClass}">
+                ${sign} ${formatCurrencyValue(Number(t.amount) || 0, itemCurrency)}
+              </span>
+              <button type="button" class="expense-delete-btn" data-tx-id="${safeId}" aria-label="Delete transaction">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (monthlyReportDetails && reportMonthFilterEl) {
+      const selectedMonth = reportMonthFilterEl.value;
+      if (selectedMonth) {
+        let monthIncome = 0;
+        let monthExpense = 0;
+        const filtered = transactions.filter((t) => t.date && t.date.startsWith(selectedMonth));
+        filtered.forEach((t) => {
+          if (t.type === 'income') monthIncome += Number(t.amount) || 0;
+          else if (t.type === 'expense') monthExpense += Number(t.amount) || 0;
+        });
+        const savings = monthIncome - monthExpense;
+        const savingsClass = savings >= 0 ? 'expense-income-text' : 'expense-expense-text';
+        monthlyReportDetails.innerHTML = `
+          <p><strong>Month:</strong> ${selectedMonth}</p>
+          <p><strong>Income:</strong> <span class="expense-income-text">${formatCurrencyValue(monthIncome, activeCurrency)}</span></p>
+          <p><strong>Expenses:</strong> <span class="expense-expense-text">${formatCurrencyValue(monthExpense, activeCurrency)}</span></p>
+          <p><strong>Net Savings:</strong> <span class="${savingsClass}">${formatCurrencyValue(savings, activeCurrency)}</span></p>
+          <p><strong>Total Transactions:</strong> ${filtered.length}</p>
+        `;
+      }
+    }
+  }
+
+  if (txCurrencySelect) {
+    txCurrencySelect.value = getActiveCurrency();
+    syncCurrencyBadge();
+
+    txCurrencySelect.addEventListener('change', () => {
+      localStorage.setItem(CURRENCY_KEY, txCurrencySelect.value);
+      syncCurrencyBadge();
+      refreshExpenseDisplays();
+    });
+  }
+
+  if (txForm) {
+    txForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const chosenCurrency = getActiveCurrency();
+      const titleVal = txTitleEl ? txTitleEl.value.trim() : '';
+      const amountVal = txAmountEl ? parseFloat(txAmountEl.value) : 0;
+      const dateVal = txDateEl ? txDateEl.value : new Date().toISOString().split('T')[0];
+      const typeVal = txTypeEl ? txTypeEl.value : 'income';
+
+      if (!titleVal || Number.isNaN(amountVal) || amountVal <= 0) return;
+
+      const existing = JSON.parse(localStorage.getItem(TX_KEY)) || [];
+      existing.push({
+        id: Date.now().toString(),
+        type: typeVal,
+        currency: chosenCurrency,
+        title: titleVal,
+        amount: amountVal,
+        date: dateVal
+      });
+      localStorage.setItem(TX_KEY, JSON.stringify(existing));
+
+      if (txTitleEl) txTitleEl.value = '';
+      if (txAmountEl) txAmountEl.value = '';
+      setTimeout(refreshExpenseDisplays, 60);
+    });
+  }
+
+  if (reportMonthFilterEl) {
+    reportMonthFilterEl.addEventListener('change', () => setTimeout(refreshExpenseDisplays, 60));
+  }
+
+  if (transactionsListContainer) {
+    transactionsListContainer.addEventListener('click', (e) => {
+      const deleteBtn = e.target.closest('.expense-delete-btn');
+      if (!deleteBtn) return;
+      const txId = deleteBtn.getAttribute('data-tx-id');
+      if (!txId) return;
+
+      if (typeof window.deleteTransaction === 'function') {
+        window.deleteTransaction(txId);
+      } else {
+        const current = JSON.parse(localStorage.getItem(TX_KEY)) || [];
+        const updated = current.filter((item) => String(item.id) !== String(txId));
+        localStorage.setItem(TX_KEY, JSON.stringify(updated));
+      }
+      setTimeout(refreshExpenseDisplays, 60);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(refreshExpenseDisplays, 80);
+  });
+})();
