@@ -4,16 +4,42 @@ const router = express.Router();
 const Reminder = require('../models/Reminder');
 const verifyToken = require('../middleware/auth');
 
+function normalizeTimeString(reminderTime) {
+  if (!reminderTime) return '00:00:00';
+  const raw = String(reminderTime).trim();
+  if (!raw) return '00:00:00';
+
+  const parts = raw.split(':');
+  if (parts.length === 2) {
+    const hh = parts[0].padStart(2, '0');
+    const mm = parts[1].padStart(2, '0');
+    return `${hh}:${mm}:00`;
+  }
+  if (parts.length >= 3) {
+    const hh = parts[0].padStart(2, '0');
+    const mm = parts[1].padStart(2, '0');
+    const ss = parts[2].padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+  return raw;
+}
+
 function buildRemindAt(reminderDate, reminderTime) {
   if (!reminderDate) return null;
 
   const dateStr = String(reminderDate).trim();
-  const timeStr = reminderTime ? String(reminderTime).trim() : '00:00';
+  const timeStr = normalizeTimeString(reminderTime);
 
   // Kama reminderDate tayari ina muda (ISO string), tumia moja kwa moja
   if (dateStr.includes('T')) {
     const parsed = new Date(dateStr);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  // Tumia +03:00 (EAT) endapo tarehe na saa vimewekwa bila timezone offset
+  const combinedWithOffset = new Date(`${dateStr}T${timeStr}+03:00`);
+  if (!Number.isNaN(combinedWithOffset.getTime())) {
+    return combinedWithOffset;
   }
 
   const combined = new Date(`${dateStr}T${timeStr}`);

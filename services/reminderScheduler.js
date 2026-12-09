@@ -2,81 +2,104 @@ const webpush = require('web-push');
 const Reminder = require('../models/Reminder');
 const PushSubscription = require('../models/PushSubscription');
 
-let isVapidConfigured = false;
+let vapidConfigured = false;
+let schedulerInterval = null;
+let isChecking = false;
 
-function initWebPush() {
-  if (isVapidConfigured) return true;
-  const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } = process.env;
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
-    console.warn('Web Push skipped: VAPID keys hazipo kwenye environment.');
+function configureVapidIfNeeded() {
+  if (vapidConfigured) return true;
+
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT || 'mailto:admin@diarysmartapp.com';
+
+  if (!publicKey || !privateKey) {
+    console.warn('⚠️ VAPID_PUBLIC_KEY au VAPID_PRIVATE_KEY haijawekwa kwenye environment variables.');
     return false;
   }
 
-  webpush.setVapidDetails(
-    VAPID_SUBJECT || 'mailto:noreply@diarysmartapp.com',
-    VAPID_PUBLIC_KEY,
-    VAPID_PRIVATE_KEY
-  );
-  isVapidConfigured = true;
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+  vapidConfigured = true;
   return true;
 }
 
 async function processDueReminders() {
-  if (!initWebPush()) return;
+  if (isChecking) return;
+  isChecking = true;
 
   try {
+    if (!configureVapidIfNeeded()) return;
+
     const now = new Date();
     const dueReminders = await Reminder.find({
-      isNotified: false,
-      remindAt: { $lte: now }
+      isNotified: { $ne: true },
+      remindAt: { $ne: null, $lte: now }
     });
+
+    if (!dueReminders.length) return;
 
     for (const reminder of dueReminders) {
       const subscriptions = await PushSubscription.find({ userId: reminder.userId });
 
+      if (!subscriptions.length) {
+        reminder.isNotified = true;
+        await reminder.save();
+        continue;
+      }
+
       const payload = JSON.stringify({
         title: 'Diary Smart',
-        body: reminder.category || 'General Notification',
+        body: reminder.category || reminder.title || 'General Notification',
         url: '/tasks.html'
       });
 
-      let deliveredCount = 0;
+      let deliveredToAnyDevice = false;
 
-      for (const sub of subscriptions) {
+      for (const subDoc of subscriptions) {
+        const pushSub = {
+          endpoint: subDoc.endpoint,
+          keys: {
+            p256dh: subDoc.keys?.p256dh,
+            auth: subDoc.keys?.auth
+          }
+        };
+
         try {
-          await webpush.sendNotification(
-            {
-              endpoint: sub.endpoint,
-              keys: sub.keys
-            },
-            payload
-          );
-          deliveredCount += 1;
-        } catch (err) {
-          // Ondoa subscription iliyokufa/kufutwa na browser (410 / 404)
-          if (err.statusCode === 410 || err.statusCode === 404) {
-            await PushSubscription.deleteOne({ _id: sub._id });
-          } else {
-            console.error('Web push send error:', err.message || err);
+          await webpush.sendNotification(pushSub, payload);
+          deliveredToAnyDevice = true;
+        } catch (pushErr) {
+          console.error(`❌ Push error kwa reminder ${reminder._id}:`, pushErr.statusCode || pushErr.message || pushErr);
+          if (pushErr.statusCode === 404 || pushErr.statusCode === 410) {
+            await PushSubscription.deleteOne({ _id: subDoc._id });
           }
         }
       }
 
-      // Weka isNotified = true ili isitume tena kwenye mzunguko unaofuata
-      if (deliveredCount > 0 || subscriptions.length === 0) {
+      if (deliveredToAnyDevice || subscriptions.length > 0) {
         reminder.isNotified = true;
         await reminder.save();
+        console.log(`🔔 Reminder imechakatwa: ${reminder._id} (${reminder.category})`);
       }
     }
-  } catch (error) {
-    console.error('Reminder scheduler error:', error);
+  } catch (err) {
+    console.error('❌ Tatizo kwenye reminderScheduler:', err);
+  } finally {
+    isChecking = false;
   }
 }
 
 function startReminderScheduler(intervalMs = 60000) {
-  initWebPush();
+  if (schedulerInterval) return schedulerInterval;
+
+  configureVapidIfNeeded();
   processDueReminders();
-  setInterval(processDueReminders, intervalMs);
+
+  schedulerInterval = setInterval(() => {
+    processDueReminders();
+  }, intervalMs);
+
+  console.log(`⏰ Reminder Scheduler imeanza (kila ${intervalMs / 1000}s).`);
+  return schedulerInterval;
 }
 
 module.exports = {
